@@ -706,8 +706,29 @@ body .blobSymbol:is([aria-label="strength"],[aria-label="listen"],[aria-label="d
 #pvpMsg.turnNow .blobSymbol svg{width:1.36em!important;height:1.36em!important}
 #screen-pvp #pvpMsg{line-height:1.45;min-height:34px}
 #screen-pvp .pvppop{pointer-events:none}
+button.back.holdFight{position:static;background:#9eefd7;font-size:0.95rem;padding:5px 14px;margin-left:9px;touch-action:manipulation}
+#fightPause{color:#291e44;background:#fff7e5;border:4px solid currentColor;border-radius:24px;padding:22px 26px;box-shadow:0 7px #291e44;text-align:center;max-width:min(78vw,310px)}
+#fightPause::backdrop{background:#191032ad}
+#fightPause h2{margin:0 0 12px;font-size:clamp(26px,7vw,38px)}
+#fightPause p{font-size:16px;margin:8px 0 16px}
+#fightResume{position:static;background:#96edd3;min-width:180px;font-size:22px;min-height:52px}
+#screen-battle:has(#nextBtn:not([hidden]),#againBtn:not([hidden])) #storyPause,#screen-pvp:has(#pvpEndRow:not([hidden])) #pvpPause{display:none}
+#duel .slots:has(>:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#duel .slots:has(>:nth-child(4)) .slot{min-width:0;font-size:clamp(11px,3.3vw,15px)}
+#duel .slots:has(>:nth-child(4)) .slotName{font-size:clamp(11px,3.2vw,14px)}
+#duel .armorPreview{display:block;position:relative;container-type:inline-size;width:100%;line-height:0}
+#duel .armorPreview .armorbit{margin:0;height:auto;max-width:none;aspect-ratio:auto;display:block;filter:none}
+#duel .armorPreview>svg{width:100%;height:auto;display:block}
+#duel .slots:has(>:nth-child(4)) .slot>div{max-width:88%;height:auto;width:min(13vw,7dvh,55px);aspect-ratio:520/600}
+#duel .lineup:has(>:nth-child(4))>div{width:min(20%,11dvh)}
+.dueling :is(#p1Side,#p2Side):has(>:nth-child(4)) .bstars{font-size:clamp(10px,2.9cqh,15px)}
+@media(orientation:landscape) and (max-height:500px){
+ .dueling :is(#p1Side,#p2Side):has(>:nth-child(4)) .pvpblob{width:min(21%,41cqh)!important}
+}
+#screen-pvp.dueling #pvpPoster:not([hidden]){overflow:auto;max-height:32dvh}
 </style></head>
 <body>
+<dialog id="fightPause" aria-labelledby="pauseTitle"><h2 id="pauseTitle">Battle paused</h2><p id="pauseOnline" hidden>Your friend is waiting. Online battles expire after 30 minutes without a move.</p><button class="back" id="fightResume" autofocus>Resume</button></dialog>
 <dialog id="familyDialog" aria-label="Cloud saves">
 <button id="familyClose">Done</button>
 <div id="familyBody"></div>
@@ -775,7 +796,7 @@ body .blobSymbol:is([aria-label="strength"],[aria-label="listen"],[aria-label="d
   <path d="M 205 295 q 55 52 110 0 q -12 40 -55 40 q -43 0 -55 -40 Z" fill="#ffffff" class="outline mid"/>
 
 </svg></div><p class="inventor-caption">William <span>the inventor of every blob</span></p></div>
-    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 17:08</p>
+    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 17:11</p>
     <p class="note" style="font-size:0.95rem;opacity:0.65;margin-top:4px">© 2026 William · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-NC 4.0</a></p>
 </div>
 
@@ -1316,7 +1337,7 @@ body .blobSymbol:is([aria-label="strength"],[aria-label="listen"],[aria-label="d
   <p class="note" id="matchNote" style="font-weight:bold"></p>
   <p style="text-align:center;margin:4px 0"><button id="coachBtn" class="back" style="position:static;font-size:0.95rem;padding:5px 12px">🧠 Coach</button></p>
   <div id="battlePoster" style="max-width:400px;margin:4px auto 0" hidden></div>
-  <p style="text-align:center;margin:14px 0"><button id="nextBtn" class="back" style="position:static;background:#ffd166" hidden>➡️ Next level!</button> <button id="againBtn" class="back" style="position:static" hidden>🔄 Battle again</button></p>
+  <p style="text-align:center;margin:14px 0"><button id="storyPause" class="back holdFight">Pause</button> <button id="nextBtn" class="back" style="position:static;background:#ffd166" hidden>➡️ Next level!</button> <button id="againBtn" class="back" style="position:static" hidden>🔄 Battle again</button></p>
 
 </div>
 <div id="screen-blobdex" class="screen" hidden>
@@ -8255,7 +8276,7 @@ body .blobSymbol:is([aria-label="strength"],[aria-label="listen"],[aria-label="d
   <div class="fighters"><span id="p1Side"></span><span id="p2Side"></span></div>
   
 </div>
-<p style="text-align:center;margin:4px 0"><button id="pvpCoachBtn" class="back" style="position:static;font-size:0.95rem;padding:5px 12px">🧠 Coach</button></p>
+<p style="text-align:center;margin:4px 0"><button id="pvpCoachBtn" class="back" style="position:static;font-size:0.95rem;padding:5px 12px">🧠 Coach</button><button id="pvpPause" class="back holdFight">Pause</button></p>
 <div id="pvpPoster" hidden></div>
 <span id="pvpSr" class="visually-hidden" aria-live="polite"></span>
 <p id="pvpEndRow" hidden style="text-align:center;margin:4px 0"><button id="pvpReplayBtn" class="back" style="position:static">🔄 Replay!</button> <button id="pvpRematchBtn" class="back" style="position:static">🔄 New battle</button></p>
@@ -11469,7 +11490,7 @@ body .blobSymbol:is([aria-label="strength"],[aria-label="listen"],[aria-label="d
     <ol>
       <li>Tap <b>Worlds</b>, then <b>Grassy Plains</b>. Pick <b>level 1</b> and choose a starter Blob.</li>
       <li>Tap <b>your Blob</b>. Look for the checkmark. Then tap <b>an enemy</b> to attack.</li>
-      <li>Wait for the enemy’s turn. Keep going until one team wins. If you lose, tap <b>Battle again</b>.</li>
+      <li>Tap <b>Pause</b> to stop the action and <b>Resume</b> to continue. Wait for the enemy’s turn. Keep going until one team wins. If you lose, tap <b>Battle again</b>.</li>
     </ol>
     <p>Try <b>Water against Fire</b>. Water wins that matchup even when Fire has more stars. Tap <b>Coach</b> to check other matchups.</p>
   </div>
@@ -11495,8 +11516,9 @@ body .blobSymbol:is([aria-label="strength"],[aria-label="listen"],[aria-label="d
     <p>Both players open the game, choose their own name and tap <b>2-Player</b>, then <b>Different devices</b>.</p>
     <p><b>Hosting?</b> Pick a mode and tap <b>Start a battle</b>. Tell your friend the three-digit code. They have 10 minutes to join.</p>
     <p><b>Joining?</b> Tap <b>Join a battle</b>, type the three digits and tap <b>Join battle</b>.</p>
-    <p><b>Fair Fight</b> lets you borrow any Blobs. Choose one of each star level. In <b>Collection Battle</b>, bring one to three Blobs you’ve earned.</p>
+    <p><b>Fair Fight</b> lets you borrow any Blobs. Pick one Blob at each level from four stars down to one. The first hit breaks the four-star Blob’s armor and leaves it with three stars. In <b>Collection Battle</b>, bring one to three Blobs you’ve earned.</p>
     <p>Both players tap <b>Ready!</b> after choosing. The coin flip decides who goes first. Find the side marked YOU. Tap your Blob, then tap a rival in a purple outline to fire. The red target shows who you picked.</p>
+    <p>You can pause on your turn. Online battles expire after 30 minutes without a move.</p>
     <p>Lost your connection? Return with the same player and browser. Tap <b>2-Player</b>, then <b>Rejoin battle</b>.</p>
   </details>
   <details><summary>Save or switch devices</summary>
@@ -13843,6 +13865,7 @@ var qrcode = function() {
   var backBtn = document.getElementById('backBtn');
   function current() { return screens.filter(function (s) { return !document.getElementById(s).hidden; })[0]; }
   function show(id) {
+    if(fightClock?.paused() && id!==current())fightClock.resume();
     if (id !== 'screen-battle' && rally && battleState !== 'over') rally = null;
     try { if (!fromPop && id !== 'screen-home' && typeof history.pushState === 'function') history.pushState({ s: id }, ''); } catch (e) {}
     screens.forEach(function (s) { document.getElementById(s).hidden = (s !== id); });
@@ -13859,6 +13882,7 @@ var qrcode = function() {
   function goTo(id) { show(id); }
   var shopReturn = null;
   function goBack() {
+    if(fightClock?.paused()){fightClock.resume();return}
     if(window.duel?.back())return;
     var c = current();
     if (c === 'screen-shop' && shopReturn) { var r = shopReturn; shopReturn = null; show(r); return; }
@@ -15640,6 +15664,60 @@ function landscape(stage,w){
   function strikeTargets(attackers, defenders) {
     return defenders.filter(function (d) { return attackers.some(function (a) { return canHitEls(a, d); }); });
   }
+  // Pause combat only. Network, save and movie timers must keep running.
+  var fightClock = (function () {
+    const dialog=document.getElementById('fightPause'),jobs=new Set()
+    let held=null,animations=[],audio=null
+    function arm(job){
+      job.due=performance.now()+job.left
+      job.timer=setTimeout(()=>{
+        jobs.delete(job)
+        job.run()
+      },job.left)
+    }
+    function delay(screen,run,left){
+      const job={screen,run,left}
+      jobs.add(job)
+      if(screen!==held)arm(job)
+    }
+    function frame(screen,run){
+      requestAnimationFrame(()=>{if(held===screen)delay(screen,run,0);else run()})
+    }
+    function pause(screen){
+      if(held||current()!==screen)return
+      const online=screen==='screen-pvp'&&window.duel?.playing()
+      if(online&&!duel.canPause())return
+      if(screen==='screen-battle'?battleState==='over':pvp.over)return
+      held=screen
+      const now=performance.now()
+      for(const job of jobs)if(job.screen===held){
+        clearTimeout(job.timer)
+        job.left=Math.max(0,job.due-now)
+      }
+      animations=document.getElementById(held).getAnimations({subtree:true}).filter(a=>a.playState==='running')
+      for(const a of animations)a.pause()
+      if(actx?.state==='running'){audio=actx;audio.suspend().catch(()=>{})}
+      document.getElementById('pauseOnline').hidden=!online
+      dialog.showModal()
+    }
+    function resume(){
+      if(!held)return
+      dialog.close()
+      for(const a of animations)if(a.playState!=='idle')a.play()
+      animations=[]
+      if(audio){audio.resume().catch(()=>{});audio=null}
+      for(const job of jobs)if(job.screen===held)arm(job)
+      held=null
+    }
+    document.getElementById('storyPause').onclick=()=>pause('screen-battle')
+    document.getElementById('pvpPause').onclick=()=>pause('screen-pvp')
+    document.getElementById('fightResume').onclick=resume
+    dialog.oncancel=e=>{e.preventDefault();resume()}
+    return {delay,frame,resume,paused:()=>!!held}
+  })()
+  function storyDelay(fn,ms){fightClock.delay('screen-battle',fn,ms)}
+  function versusDelay(fn,ms){fightClock.delay('screen-pvp',fn,ms)}
+
   function planCharge() {
     var r = rally;
     if (!r) return;
@@ -15651,7 +15729,7 @@ function landscape(stage,w){
       // No player move can do damage. Never require taps just to pass.
       battleState = 'busy';
       rallyNote(r, 'No open shot. Your team passes.');
-      setTimeout(function () { if (r === rally) rallyAttack(r); }, 540);
+      storyDelay(function () { if (r === rally) rallyAttack(r); }, 540);
       return;
     }
     if (due && choices.length > 1 && threats.length > 1) {
@@ -15682,7 +15760,7 @@ function landscape(stage,w){
     if (!targets.length) {
       r.bonus = false;
       if (!previous) setMsg('No enemy can hit you!');
-      setTimeout(function () { if (r === rally) backToYou(); }, 480);
+      storyDelay(function () { if (r === rally) backToYou(); }, 480);
       return;
     }
     var target = targets[Math.floor(Math.random() * targets.length)];
@@ -15698,7 +15776,7 @@ function landscape(stage,w){
         if (r.bonus) {
           r.bonus = false;
           rallyAttack(r, target);
-        } else setTimeout(function () { if (r === rally) backToYou(); }, 400);
+        } else storyDelay(function () { if (r === rally) backToYou(); }, 400);
       });
     });
   }
@@ -15715,6 +15793,7 @@ function landscape(stage,w){
     }
   }
   function startBattle() {
+    document.getElementById('storyPause').hidden=false;
     rally = null;
     document.getElementById('matchNote').classList.remove('chargeNote');
     clearAim(); giantReady = false; giantTurn = 0;
@@ -15779,6 +15858,7 @@ function landscape(stage,w){
     shootRaw(container, from, to, emoji, fizzle, done);
   }
   function shootRaw(container, from, to, emoji, fizzle, done) {
+    const screen=container===pvpArena?'screen-pvp':'screen-battle';
     var p = document.createElement('div');
     p.className = 'proj';
     if (emoji && emoji.charAt(0) === '<') { p.innerHTML = emoji; p.style.width = '46px'; p.style.height = '46px'; }
@@ -15796,12 +15876,12 @@ function landscape(stage,w){
       var spin = to.x < from.x ? -180 : 180;
       p.animate([{transform:'translateY(0) rotate(0deg)'}, {transform:'translateY(-'+lift+'px) rotate('+spin+'deg)'}, {transform:'translateY(0) rotate('+(2*spin)+'deg)'}], {duration:800,easing:'ease-in-out'});
     }
-    requestAnimationFrame(function () { requestAnimationFrame(function () {
+    fightClock.frame(screen,function () { fightClock.frame(screen,function () {
       if (fizzle) p.classList.add('fizzle');
       p.style.left = ((fizzle ? (from.x + to.x) / 2 : to.x) - 21) + 'px';
       p.style.top = (to.y - 21) + 'px';
     }); });
-    setTimeout(function () { p.remove(); done(); }, fizzle ? 900 : 820);
+    fightClock.delay(screen,function () { p.remove(); done(); }, fizzle ? 900 : 820);
   }
   function shoot(fromEl, toEl, emoji, fizzle, done) { shootIn(arena, fromEl, toEl, emoji, fizzle, done); }
   function poof(el, done) {
@@ -15813,7 +15893,7 @@ function landscape(stage,w){
     cloud.style.left = (c.x - 32) + 'px';
     cloud.style.top = (c.y - 32) + 'px';
     arena.appendChild(cloud);
-    setTimeout(function () { cloud.remove(); if (done) done(); }, 900);
+    storyDelay(function () { cloud.remove(); if (done) done(); }, 900);
   }
   function refreshDexOwnership() {
     document.querySelectorAll('#screen-blobdex h3.element').forEach(function (h) {
@@ -15928,6 +16008,7 @@ function landscape(stage,w){
   // away (tap = Shop, Back returns here). Story and hard worlds only — never the mad rush
   // or the Scientist, and 2-Player has no coins at all.
   function fightOverBadge() {
+    document.getElementById('storyPause').hidden=true;
     var cb = document.getElementById('coinBadge');
     if (cb && battleState === 'over' && !madRush && !sciFight && current() === 'screen-battle') cb.style.display = '';
   }
@@ -15935,14 +16016,14 @@ function landscape(stage,w){
     if (rally) rallyNote(rally, 'All enemies defeated!');
     var first = winLevel(battleLevel);
     setMsg('💥 POOF! Level ' + battleLevel + ' is GOLD! +' + ((curWorld === 'ghard' || curWorld === 'fhard' || curWorld === 'shard' || curWorld === 'uhard') ? (first ? 5 : 2) : (first ? 3 : 1)) + ' ' + CEMOJI[curWorld]);
-    battleState = 'over';
+    battleState = 'over'; document.getElementById('storyPause').hidden=true;
     fightOverBadge();
     if (battleLevel < 50) document.getElementById('nextBtn').hidden = false;
   }
   function youLose() {
     addCoins(-1); saveGame();
     setMsg('😵 Team out! −1 ' + CEMOJI[curWorld] + ' — tap "Battle again"!');
-    battleState = 'over';
+    battleState = 'over'; document.getElementById('storyPause').hidden=true;
     fightOverBadge();
     document.getElementById('againBtn').hidden = false;
   }
@@ -15960,7 +16041,7 @@ function landscape(stage,w){
     if (isStalemate()) {
       if (rally) { settleCharge(rally); return; }
       setMsg('🤝 STALEMATE! Tap "Battle again"!');
-      battleState = 'over';
+      battleState = 'over'; document.getElementById('storyPause').hidden=true;
       fightOverBadge();
       document.getElementById('againBtn').hidden = false;
       return;
@@ -15976,7 +16057,7 @@ function landscape(stage,w){
       var c = document.createElement('div');
       c.className = 'poof-cloud'; c.innerHTML = fx.impact;
       c.style.left = (a.width / 2 - 32) + 'px'; c.style.top = (a.height / 2 - 60) + 'px';
-      arena.appendChild(c); setTimeout(function () { c.remove(); }, 900);
+      arena.appendChild(c); storyDelay(function () { c.remove(); }, 900);
       done();
     });
   }
@@ -15988,10 +16069,10 @@ function landscape(stage,w){
       var clang = document.createElement('div');
       clang.className = 'poof-cloud'; clang.innerHTML = fx.block;
       clang.style.left = (c0.x - 32) + 'px'; clang.style.top = (c0.y - 32) + 'px';
-      arena.appendChild(clang); setTimeout(function () { clang.remove(); }, 900);
+      arena.appendChild(clang); storyDelay(function () { clang.remove(); }, 900);
       setMsg('🛡️ CLANG! The armor takes the hit!', 'left');
       try { playSound('earth'); } catch (e) {}
-      setTimeout(done, 900);
+      storyDelay(done, 900);
       return;
     }
     var st = +el.dataset.star || 1;
@@ -16006,9 +16087,9 @@ function landscape(stage,w){
       var cloud = document.createElement('div');
       cloud.className = 'poof-cloud'; cloud.innerHTML = fx.poof;
       cloud.style.left = (c.x - 32) + 'px'; cloud.style.top = (c.y - 32) + 'px';
-      arena.appendChild(cloud); setTimeout(function () { cloud.remove(); }, 900);
+      arena.appendChild(cloud); storyDelay(function () { cloud.remove(); }, 900);
       setMsg('💥 ' + NAMES[el.dataset.name].split(' ')[0] + (minionFoe ? ' Minion' : '') + ' DEVOLVED to ' + '⭐'.repeat(st - 1) + '!');
-      setTimeout(done, 900);
+      storyDelay(done, 900);
     } else {
       if (isFoe) el.dataset.dead = '1';
       poof(el, done);
@@ -16033,15 +16114,15 @@ function landscape(stage,w){
       shoot(pick.fEl, pick.mEl, PROJ[f], false, function () {
         hitBlob(pick.mEl, false, function () {
           if (!aliveMates().length) youLose();
-          else setTimeout(backToYou, 400);
+          else storyDelay(backToYou, 400);
         });
       });
     } else if (pick.kind === 'mirror') {
-      cancelClash(pick.fEl, pick.mEl, f, m, function () { setMsg('💥 The attacks cancel out!'); setTimeout(backToYou, 700); });
+      cancelClash(pick.fEl, pick.mEl, f, m, function () { setMsg('💥 The attacks cancel out!'); storyDelay(backToYou, 700); });
     } else {
       shoot(pick.fEl, pick.mEl, PROJ[f], true, function () {
         setMsg('It does nothing to ' + NAMES[m].split(' ')[0] + '!');
-        setTimeout(backToYou, 700);
+        storyDelay(backToYou, 700);
       });
     }
   }
@@ -16057,7 +16138,7 @@ function landscape(stage,w){
       if (bossAlive[smash] > 0) {
         if (srect) srect.setAttribute('fill-opacity', ({ 5: '0.92', 4: '0.86', 3: '0.78', 2: '0.65', 1: '0.4' })[bossAlive[smash]] || '0.4');
         setMsg('💚 ' + blocker + ' SMASHES ' + NAMES[smash].split(' ')[0] + '! ' + sciHelpers.length + ' left!', 'left');
-        setTimeout(bossBackToYou, 1000);
+        storyDelay(bossBackToYou, 1000);
       } else {
         if (srect) { srect.setAttribute('fill', '#bdb5a8'); srect.setAttribute('fill-opacity', '1'); }
         var leftS = Object.keys(bossAlive).filter(function (x) { return bossAlive[x] > 0; }).length;
@@ -16068,15 +16149,15 @@ function landscape(stage,w){
             setMsg('🧪 ' + blocker + ' lands the FINAL BLOW!');
             var mel2 = document.getElementById('momoEl');
             if (mel2) { mel2.style.transition = 'transform 1.6s ease-in'; mel2.style.transform = 'translateX(120vw)'; }
-            setTimeout(sciDefeatOutro, 1400);
+            storyDelay(sciDefeatOutro, 1400);
             try { blobParty(); } catch (e) {}
           } else {
             setMsg('💥 SHAPESHIFT! Skin ' + (sciProgress + 1) + ' of 6! Tap Back!');
           }
-          battleState = 'over';
+          battleState = 'over'; document.getElementById('storyPause').hidden=true;
         } else {
           setMsg('💚 ' + blocker + ' SMASHES ' + NAMES[smash].split(' ')[0] + '! ' + leftS + ' left!', 'left');
-          setTimeout(bossBackToYou, 1000);
+          storyDelay(bossBackToYou, 1000);
         }
       }
       return;
@@ -16084,7 +16165,7 @@ function landscape(stage,w){
     if (madRush && Math.random() < 0.18) {
       var bn0 = WCONF[curWorld].bossName;
       setMsg('🌀 BONKERS! MAD ' + bn0 + ' hits the sky!', 'right');
-      setTimeout(bossBackToYou, 900);
+      storyDelay(bossBackToYou, 900);
       return;
     }
     var secs = WCONF[curWorld].secs;  // the boss attacks with ANY element, even destroyed sections
@@ -16111,13 +16192,13 @@ function landscape(stage,w){
         hitBlob(mEl, false, function () {
           if (giantDefeat()) return;
           if (!aliveMates().length) youLose();
-          else setTimeout(bossBackToYou, 400);
+          else storyDelay(bossBackToYou, 400);
         });
       });
     } else {
       shoot(momoEl, mEl, PROJ[f], true, function () {
         setMsg('It does nothing to ' + NAMES[m].split(' ')[0] + '!');
-        setTimeout(bossBackToYou, 700);
+        storyDelay(bossBackToYou, 700);
       });
     }
   }
@@ -16127,7 +16208,7 @@ function landscape(stage,w){
     var fams = aliveMates().map(function (m) { return m.dataset.name; });
     if (!secs.some(function (s) { return fams.indexOf(s) > -1; })) {
       setMsg(secs.length > 2 ? '🤝 STALEMATE! ' + secs.length + ' blobs missing!' : '🤝 STALEMATE! Missing: ' + secs.map(function (s) { return NAMES[s].split(' ')[0]; }).join(', ') + '!');
-      battleState = 'over';
+      battleState = 'over'; document.getElementById('storyPause').hidden=true;
       fightOverBadge();
       document.getElementById('againBtn').hidden = false;
       return;
@@ -16151,7 +16232,7 @@ function landscape(stage,w){
         if (bossAlive[attacker] > 0) {
           if (rect) rect.setAttribute('fill-opacity', ({ 5: '0.92', 4: '0.86', 3: '0.78', 2: '0.65', 1: '0.4' })[bossAlive[attacker]] || '0.4');
           setMsg('💥 ' + NAMES[attacker].split(' ')[0] + ' section CRACKS! ' + bossAlive[attacker] + ' more hit' + (bossAlive[attacker] > 1 ? 's' : '') + '!');
-          setTimeout(momoTurn, 900);
+          storyDelay(momoTurn, 900);
           return;
         }
         if (rect) { rect.setAttribute('fill', '#bdb5a8'); rect.setAttribute('fill-opacity', '1'); }
@@ -16173,7 +16254,7 @@ function landscape(stage,w){
               setMsg('🧪 THE SCIENTIST: “I am DEFEATED!”');
               var mel = document.getElementById('momoEl');
               if (mel) { mel.style.transition = 'transform 1.6s ease-in'; mel.style.transform = 'translateX(120vw)'; }
-              setTimeout(sciDefeatOutro, 1400);
+              storyDelay(sciDefeatOutro, 1400);
             } else {
               setMsg('💥 HIS SKIN SHATTERS — but he SHAPESHIFTS! Skin ' + (sciProgress + 1) + ' of 6: ' + WCONF[RUSH_ORDER[sciProgress]].bossName + '! Tap Back to keep fighting!');
             }
@@ -16184,22 +16265,22 @@ function landscape(stage,w){
             setMsg('💚 MAD ' + WCONF[curWorld].bossName + ' IS FREED FROM THE MAD-RAY!! ' + (rushProgress >= 6 ? 'EVERY BOSS IS FREE — only the SCIENTIST remains…' : 'Tap Back to face the next mad boss!'));
           } else {
             setMsg('🏆👑 ' + WCONF[curWorld].bossName + ' IS DEFEATED!! ' + WCONF[curWorld].winText + '! +5 ' + CNAME[curWorld] + ' ' + CEMOJI[curWorld] + '! You are the CHAMPION' + (playerName ? ', ' + playerName : '') + '!');
-            if (curWorld === 'grassy') setTimeout(momoOutro, 1300);
-            if (curWorld === 'forest') setTimeout(tinyOutro, 1300);
-            if (curWorld === 'skies') setTimeout(jerryOutro, 1300);
-            if (curWorld === 'underground') setTimeout(bubOutro, 1300);
-            if (curWorld === 'city') setTimeout(fatsoOutro, 1300);
-            if (curWorld === 'solar') setTimeout(doofusOutro, 1300);
-            if (curWorld === 'ghard') setTimeout(ghardOutro, 1300);
-            if (curWorld === 'fhard') setTimeout(fhardOutro, 1300);
-            if (curWorld === 'shard') setTimeout(shardOutro, 1300);
-            if (curWorld === 'uhard') setTimeout(uhardOutro, 1300);
+            if (curWorld === 'grassy') storyDelay(momoOutro, 1300);
+            if (curWorld === 'forest') storyDelay(tinyOutro, 1300);
+            if (curWorld === 'skies') storyDelay(jerryOutro, 1300);
+            if (curWorld === 'underground') storyDelay(bubOutro, 1300);
+            if (curWorld === 'city') storyDelay(fatsoOutro, 1300);
+            if (curWorld === 'solar') storyDelay(doofusOutro, 1300);
+            if (curWorld === 'ghard') storyDelay(ghardOutro, 1300);
+            if (curWorld === 'fhard') storyDelay(fhardOutro, 1300);
+            if (curWorld === 'shard') storyDelay(shardOutro, 1300);
+            if (curWorld === 'uhard') storyDelay(uhardOutro, 1300);
           }
-          battleState = 'over';
+          battleState = 'over'; document.getElementById('storyPause').hidden=true;
           fightOverBadge();
         } else {
           setMsg('💥 ' + NAMES[attacker].split(' ')[0] + ' section SHATTERS! ' + left + ' left!');
-          setTimeout(momoTurn, 900);
+          storyDelay(momoTurn, 900);
         }
       });
       return;
@@ -16223,7 +16304,7 @@ function landscape(stage,w){
       playSound(foe);
       cancelClash(attackerEl, fEl, attacker, foe, function () {
         setMsg('💥 The attacks cancel out!');
-        setTimeout(respond, 800);
+        storyDelay(respond, 800);
       });
       return;
     }
@@ -16234,7 +16315,7 @@ function landscape(stage,w){
         hitBlob(fEl, true, function () {
           if (round !== rally || !fEl.isConnected) return;
           if (!aliveFoes().length) youWin();
-          else setTimeout(respond, 500);
+          else storyDelay(respond, 500);
         });
       });
     } else {
@@ -16243,7 +16324,7 @@ function landscape(stage,w){
         : 'Bounces off! ' + NAMES[foe].split(' ')[0] + ' has more stars!';
       setMsg(whyNot);
       shoot(attackerEl, fEl, PROJ[attacker], true, function () {
-        setTimeout(respond, 600);
+        storyDelay(respond, 600);
       });
     }
   });
@@ -17247,7 +17328,7 @@ function landscape(stage,w){
       var teamArr = p === 1 ? pvp.p1 : pvp.p2;
       side.innerHTML = teamArr.map(function (b, i) {
         var w = teamArr.length === 1 ? 88 : (teamArr.length === 2 ? 72 : 60);
-        return '<div class="pvpblob" data-player="' + p + '" data-idx="' + i + '" style="width:' + fitW(teamArr.length, w) + ';' + (b.alive ? '' : 'visibility:hidden') + '">' + pvpFormSvg(pvpCardFor(b.fam, b.star)) + (window.duel?.playing()?duel.outfit(b):accHtml(b.fam, b.star)) + '<span class="bstars">' + wstars(b.star) + '</span></div>';
+        return '<div class="pvpblob" data-player="' + p + '" data-idx="' + i + '" style="width:' + fitW(teamArr.length, w) + ';' + (b.alive ? '' : 'visibility:hidden') + '">' + pvpFormSvg(pvpCardFor(b.fam, Math.min(3,b.star))) + (b.star===4?armorHtml(b.fam):window.duel?.playing()?duel.outfit(b):accHtml(b.fam, b.star)) + '<span class="bstars">' + wstars(b.star) + '</span></div>';
       }).join('');
     });
   }
@@ -17258,6 +17339,7 @@ function landscape(stage,w){
     return p === 1 ? n1 : n2;
   }
   function pvpStartBattle() {
+    document.getElementById('pvpPause').hidden=false;
     pvp.orig1 = pvp.p1.map(function (b) { return { fam: b.fam, star: b.star, alive: true }; });
     pvp.orig2 = pvp.p2.map(function (b) { return { fam: b.fam, star: b.star, alive: true }; });
     pvp.turn = Math.random() < 0.5 ? 1 : 2; pvp.sel = null; pvp.busy = false; pvp.over = false;
@@ -17293,8 +17375,8 @@ function landscape(stage,w){
     return a.star > d.star;
   }
   // PvP (Q81): any blob can attack any blob — stars set the hit chance.
-  var PVP_CHANCE = { '2': 0.90, '1': 0.75, '0': 0.50, '-1': 0.40, '-2': 0.25 };
-  var PVP_LABEL = { '2': 'Almost certain!', '1': 'Great chance!', '0': 'Even odds!', '-1': 'Risky!', '-2': 'Long shot!' };
+  var PVP_CHANCE = { '3':0.95, '-3':0.15, '2': 0.90, '1': 0.75, '0': 0.50, '-1': 0.40, '-2': 0.25 };
+  var PVP_LABEL = { '3':'Almost certain!', '-3':'Long shot!', '2': 'Almost certain!', '1': 'Great chance!', '0': 'Even odds!', '-1': 'Risky!', '-2': 'Long shot!' };
   function pvpHitChance(a, d) { return PVP_CHANCE[String(a.star - d.star)]; }
   function pvpEndTurn() {
     if (!pvp.busy || pvp.over) return;   // only one turn-switch per attack
@@ -17314,9 +17396,12 @@ function landscape(stage,w){
     var rows = [
       ['<svg class="wstar"><use href="#wstar"/></svg><svg class="wstar"><use href="#wstar"/></svg><svg class="wstar"><use href="#wstar"/></svg> attacks <svg class="wstar"><use href="#wstar"/></svg>', '2'], ['<svg class="wstar"><use href="#wstar"/></svg><svg class="wstar"><use href="#wstar"/></svg> attacks <svg class="wstar"><use href="#wstar"/></svg>', '1'], ['same stars', '0'],
       ['<svg class="wstar"><use href="#wstar"/></svg> attacks <svg class="wstar"><use href="#wstar"/></svg><svg class="wstar"><use href="#wstar"/></svg>', '-1'], ['<svg class="wstar"><use href="#wstar"/></svg> attacks <svg class="wstar"><use href="#wstar"/></svg><svg class="wstar"><use href="#wstar"/></svg><svg class="wstar"><use href="#wstar"/></svg>', '-2']
-    ].map(function (r) {
+    ];
+    if(pvp.p1.length===4)rows=[[wstars(4)+' vs '+wstars(1),'3'],[wstars(3)+' vs '+wstars(1),'2'],[wstars(2)+' vs '+wstars(1),'1'],['Equal stars','0'],[wstars(1)+' vs '+wstars(2),'-1'],[wstars(1)+' vs '+wstars(3),'-2'],[wstars(1)+' vs '+wstars(4),'-3']];
+    rows=rows.map(function (r) {
       return '<div style="display:grid;grid-template-columns:minmax(0,1.15fr) 1fr 3em;align-items:center;gap:8px;margin:4px 0"><span style="font-weight:400;text-align:left;white-space:nowrap">' + r[0] + '</span><b style="text-align:left">' + PVP_LABEL[r[1]] + '</b><span style="font-weight:400;text-align:right">' + Math.round(PVP_CHANCE[r[1]] * 100) + '%</span></div>';
     }).join('');
+    if(pvp.p1.length===4)rows+='<b>First hit breaks the armor.</b>';
     rows += '<div style="margin:5px 0 2px;font-weight:400">A hit shrinks the enemy one star — at ' + wstars(1) + ' they go POOF!</div>';
     bp.innerHTML = '<div style="background:#fffdf5;border:4px solid #2b2340;border-radius:16px;padding:6px 10px;text-align:center;font-size:clamp(0.78rem, 3.4vw, 0.98rem)">' +
       '<p style="margin:2px 0 4px;font-weight:800">🧠 Battle coach</p>' + rows + '</div>';
@@ -17332,14 +17417,14 @@ function landscape(stage,w){
     c.className = 'coinflip';
     c.textContent = '🪙';
     pvpArena.appendChild(c);
-    setTimeout(function () {
+    versusDelay(function () {
       if (!c.isConnected) return;
       c.textContent = pvp.turn === 1 ? '🟥' : '🟦';
-      setTimeout(function () {
+      versusDelay(function () {
         if (!c.isConnected) return;
         c.remove();
         pvpPop((pvp.turn === 1 ? '🟥 ' + pvpLabel(1) : '🟦 ' + pvpLabel(2)) + ' goes first!', '', 1700);
-        setTimeout(done, 800);
+        versusDelay(done, 800);
       }, 1200);
     }, 1150);
   }
@@ -17349,21 +17434,22 @@ function landscape(stage,w){
     d.className = 'pvppop' + (cls ? ' ' + cls : '');
     d.textContent = txt; drawLabels(d);
     pvpArena.appendChild(d);
-    setTimeout(function () { d.remove(); }, ms || 1000);
+    versusDelay(function () { d.remove(); }, ms || 1000);
   }
   function pvpBlobEl(p, i) { return document.querySelector('.pvpblob[data-player="' + p + '"][data-idx="' + i + '"]'); }
   function pvpHit(att, def, defEl, done) {
     if (def.star > 1) {
+      const broken=def.star===4;
       def.star -= 1;
       var c = center(defEl);  // little poof then the smaller form appears
       var cloud = document.createElement('div');
       cloud.className = 'poof-cloud'; cloud.innerHTML = fx.poof;
       cloud.style.left = (c.x - 32) + 'px'; cloud.style.top = (c.y - 32) + 'px';
       pvpArena.appendChild(cloud);
-      setTimeout(function () { cloud.remove(); }, 900);
+      versusDelay(function () { cloud.remove(); }, 900);
       defEl.innerHTML = pvpFormSvg(pvpCardFor(def.fam, def.star)) + '<span class="bstars">' + wstars(def.star) + '</span>';
-      pvpSay(NAMES[def.fam] + ' shrank to ' + def.star + ' star!');
-      setTimeout(done, 900);
+      pvpSay(broken?'Armor off! Three stars left.':NAMES[def.fam] + ' shrank to ' + def.star + ' star!');
+      versusDelay(done, 900);
     } else {
       def.alive = false;
       var c = center(defEl);
@@ -17372,9 +17458,9 @@ function landscape(stage,w){
       cloud.className = 'poof-cloud'; cloud.innerHTML = fx.poof;
       cloud.style.left = (c.x - 32) + 'px'; cloud.style.top = (c.y - 32) + 'px';
       pvpArena.appendChild(cloud);
-      setTimeout(function () { cloud.remove(); }, 900);
+      versusDelay(function () { cloud.remove(); }, 900);
       pvpSay('POOF! ' + NAMES[def.fam] + ' is out!');
-      setTimeout(done, 900);
+      versusDelay(done, 900);
     }
   }
   pvpArena.addEventListener('click', function (e) {
@@ -17412,7 +17498,7 @@ function landscape(stage,w){
       } else {
         shootIn(pvpArena, attEl, defEl, PROJ[att.fam], true, function () {
           pvpPop('💨 MISS!', 'miss', 1400);
-          setTimeout(pvpEndTurn, 600);
+          versusDelay(pvpEndTurn, 600);
         });
       }
     }
@@ -18675,7 +18761,10 @@ window.duel=(()=>{
    const b=node('button',text,cls,parent)
    b.type='button';b.onclick=fn;return b
  }
- function art(fam,star=1){return pvpFormSvg(pvpCardFor(fam,star))}
+ function art(fam,star=1){
+   const base=pvpFormSvg(pvpCardFor(fam,Math.min(star,3)))
+   return star===4?'<span class="armorPreview">'+base+armorHtml(fam)+'</span>':base
+ }
  function pair(){
    const row=node('div','','rivals')
    row.innerHTML='<div>'+art('fire',2)+'</div><b>VS</b><div>'+art('water',2)+'</div>'
@@ -18724,7 +18813,7 @@ window.duel=(()=>{
    screen('online','Start a battle','Choose the rules for both players.')
    let format='fair'
    const options=node('div','','formats')
-   for(const [id,title,desc] of [['fair','Fair Fight','Borrow any Blobs. Pick one of each star level.'],['collection','Collection Battle','Bring 1 to 3 Blobs you’ve earned.']]){
+   for(const [id,title,desc] of [['fair','Fair Fight','Borrow 4 Blobs. Your 4-star Blob wears armor.'],['collection','Collection Battle','Bring 1 to 3 Blobs you’ve earned.']]){
      const opt=btn('',()=>{
        if(busy)return
        format=id
@@ -18757,7 +18846,7 @@ window.duel=(()=>{
  async function api(body){
    const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),6500)
    try{
-    const res=await fetch('https://blob-battles.attackoftheblobs.workers.dev/duel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctrl.signal})
+    const res=await fetch('https://blob-battles.attackoftheblobs.workers.dev/duel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,armorSlot:true}),signal:ctrl.signal})
     if(!res.ok)throw Error()
     return await res.json()
    }finally{clearTimeout(timeout)}
@@ -18850,7 +18939,7 @@ window.duel=(()=>{
    node('p','Your friend sees your team when you’re both ready.','hint')
  }
  function fairPick(){
-   const stars=[3,2,1],picks=new Map()
+   const stars=state.armorSlot?[4,3,2,1]:[3,2,1],picks=new Map()
    const tray=node('div','','fairTray')
    const slots=node('div','','slots',tray)
    const message=node('div','','pickStep',tray)
@@ -18859,7 +18948,7 @@ window.duel=(()=>{
    const families=Object.keys(WORLD_OF).sort((a,b)=>NAMES[a].localeCompare(NAMES[b],'en'))
    const worlds=[...new Set(families.map(f=>WORLD_OF[f]))].sort((a,b)=>WCONF[a].name.localeCompare(WCONF[b].name,'en'))
    let world=''
-   const slot=(star)=>slots.children[3-star]
+   const slot=(star)=>slots.children[stars.indexOf(star)]
    function render(active){
      slots.replaceChildren()
      for(const star of stars){
@@ -18881,8 +18970,8 @@ window.duel=(()=>{
        node('p','Tap a Blob above to swap it.','hint',roster)
        return
      }
-     message.textContent='Pick your '+active+'-star Blob'
-     if(picks.size===3)btn('Done',()=>render(), 'tiny',message)
+     message.textContent=active===4?'Pick your armored 4-star Blob':'Pick your '+active+'-star Blob'
+     if(picks.size===stars.length)btn('Done',()=>render(), 'tiny',message)
      const filter=node('select','','worldList',roster)
      filter.setAttribute('aria-label','Choose a world')
      filter.add(new Option('All '+families.length+' Blobs · All worlds',''))
@@ -18910,11 +18999,12 @@ window.duel=(()=>{
          b.innerHTML='<div>'+art(fam,active)+'</div>'+NAMES[fam].replace(' Blob','')
      }
    }
-   render(3)
+   render(stars[0])
  }
  function receive(next){
    const prev=state
    if(prev&&prev.rev>=next.rev)return
+   if(mode==='arena'&&fightClock.paused())fightClock.resume()
    state=next
    if(state.phase==='waiting'){
      screen('invite',title(),'Give this code to your friend.')
@@ -18937,6 +19027,7 @@ window.duel=(()=>{
    }
  }
  function arenaView(flip=false){
+   $('pvpPause').hidden=true
    const s=state
    pvp.p1=s.teams[0];pvp.p2=s.teams[1];pvp.turn=s.turn+1;pvp.sel=null;pvp.over=s.phase==='over';pvp.busy=false
    if(mode!=='arena'){
@@ -18970,6 +19061,7 @@ window.duel=(()=>{
    }else promptTurn()
  }
  function promptTurn(){
+   $('pvpPause').hidden=state.turn!==state.i
    pvpSetMsg(state.turn===state.i?'Your turn! Tap your Blob.':label(state.turn)+'’s turn…',state.turn===state.i)
    pvpArena.dataset.mine=state.turn===state.i?state.i+1:0
  }
@@ -18982,7 +19074,7 @@ window.duel=(()=>{
    if(p===state.i){
      pvp.sel?.el.classList.remove('selected');pvp.sel={i,el};el.classList.add('selected')
      showRivals(el)
-   }else if(pvp.sel){showTarget(pvp.sel.el,el);send('attack',{a:pvp.sel.i,d:i})}
+   }else if(pvp.sel){$('pvpPause').hidden=true;showTarget(pvp.sel.el,el);send('attack',{a:pvp.sel.i,d:i})}
  }
  function animate({i,a,d,hit}){
    const e=epoch,att=(i?pvp.p2:pvp.p1)[a],def=(i?pvp.p1:pvp.p2)[d]
@@ -18993,7 +19085,7 @@ window.duel=(()=>{
    const done=()=>{if(e===epoch){anim=false;arenaView();poll(0)}}
    shootIn(pvpArena,from,to,PROJ[att.fam],!hit,()=>{
      if(epoch!==e)return
-     pvpPop(hit?'💥 HIT!':'💨 MISS!',hit?'hit':'miss',1250)
+     pvpPop(hit?(def.star===4?'Armor off!':'💥 HIT!'):'💨 MISS!',hit?'hit':'miss',1250)
      if(hit)pvpHit(att,def,to,done);else setTimeout(done,600)
    })
  }
@@ -19023,7 +19115,7 @@ window.duel=(()=>{
  }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&seat&&!busy)poll(0)})
  pane.oncancel=e=>{e.preventDefault();back()}
- return {open,back,tap,label,outfit,reset,active:()=>!!mode,playing:()=>mode==='arena'}
+ return {open,back,tap,label,outfit,reset,canPause:()=>!anim&&!pending&&!offline&&state?.phase==='fight'&&state.turn===state.i,active:()=>!!mode,playing:()=>mode==='arena'}
 })()
 
 </script>
