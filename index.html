@@ -140,6 +140,8 @@
   @keyframes odust { 20% { opacity:1; } 100% { opacity:0; transform:translateX(18vw); } }
   @media (prefers-reduced-motion: reduce) { #outroScene * { animation:none !important; } }
   .pvpworld-h { text-align:center; font-weight:bold; font-size:0.95rem; margin:16px 0 4px; color:#2b2340; }
+  .accitem .emoji > svg { display:block; width:1.35em; height:1.35em; margin:auto; }
+  .accessory.custom-art { width:1em; height:1em; }
   .accitem .emoji { font-size:56px; text-align:center; padding:12px 0 0; }
   .shopsticky.pinned { padding-top:calc(52px + env(safe-area-inset-top, 0px)); }
   .pick.locked { background:var(--paper); border-color:#8a8798; }
@@ -220,7 +222,7 @@
   .foe { cursor:pointer; position:relative; container-type: inline-size; }
   .foe svg { width:100%; height:auto; display:block; }
   .teammate svg { width:100%; height:auto; display:block; }
-  .teammate[data-armored="1"] .headgear { top:var(--brim) !important; font-size:var(--hat-size) !important; }
+  .teammate[data-armored="1"] .headgear { left:var(--helm-x) !important; top:var(--brim) !important; font-size:var(--hat-size) !important; }
   .teammate.selected { transform: translateY(-8px); }
   .teammate.selected svg { filter: drop-shadow(0 0 12px #ffd166); }
   .proj { position:absolute; font-size:42px; z-index:6; transition: left .8s ease-in, top .8s ease-in; }
@@ -441,7 +443,7 @@
   <path d="M 205 295 q 55 52 110 0 q -12 40 -55 40 q -43 0 -55 -40 Z" fill="#ffffff" class="outline mid"/>
 
 </svg></div><p class="inventor-caption">William <span>the inventor of every blob</span></p></div>
-    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 12:28</p>
+    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 12:53</p>
     <p class="note" style="font-size:0.95rem;opacity:0.65;margin-top:4px">© 2026 William · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-NC 4.0</a></p>
 </div>
 
@@ -14049,7 +14051,7 @@ var qrcode = function() {
     }).join('');
     var we = enemyTeam.length === 1 ? (pv ? 88 : 86) : (enemyTeam.length === 2 ? (pv ? 72 : 58) : (enemyTeam.length === 3 ? (pv ? 60 : 32) : (pv ? 52 : 44)));
     // William's rule: SOME enemy blobs dress up — any shop accessory
-    var FOE_ACCS = ['tophat', 'shades', 'cane', 'bow', 'crown', 'wand'];
+    var FOE_ACCS = ['tophat', 'shades', 'cane', 'bow', 'crown', 'wand'].concat(Object.keys(ACCS).filter(function (key) { return ACCS[key].art; }));
     var foeAcc = function (n, i) {
       var h = (battleLevel * 37 + i * 11 + n.charCodeAt(0) * 7 + n.length * 3) % 20;
       return h < FOE_ACCS.length ? FOE_ACCS[h] : null;
@@ -14623,7 +14625,27 @@ var qrcode = function() {
     else if (w === 'solar') coinsSp = Math.max(0, coinsSp + d);
     else coins = Math.max(0, coins + d);
   }
-  var ACCS = { shades: { emoji: '🕶️', name: 'Sunglasses' }, tophat: { emoji: '🎩', name: 'Top Hat' }, bow: { emoji: '🎀', name: 'Bow' }, crown: { emoji: '👑', name: 'Crown' }, wand: { emoji: '🪄', name: 'Magic Wand' }, cane: { emoji: '🦯', name: 'Cane' } };
+  var ACCS = { shades: { emoji: '🕶️', name: 'Sunglasses' }, tophat: { slot: 'head', emoji: '🎩', name: 'Top Hat' }, bow: { slot: 'head', emoji: '🎀', name: 'Bow' }, crown: { slot: 'head', emoji: '👑', name: 'Crown' }, wand: { emoji: '🪄', name: 'Magic Wand' }, cane: { emoji: '🦯', name: 'Cane' } };
+  // Headwear inherits all three body anchors and the armored brim. For
+  // custom art, center its base around 86% of a square viewBox.
+  ACCS.newyear2027 = { slot: 'head', emoji: '🎉', name: 'Happy New Year 2027', price: 0, art: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\" fill=\"none\" stroke=\"#281d43\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path fill=\"#243169\" d=\"M12 92 58 15Q60 11 63 16L108 92Q60 106 12 92Z\"/><path fill=\"#4155a3\" stroke=\"none\" d=\"M22 83 57 25 40 79Z\"/><path fill=\"#151c4a\" stroke=\"none\" d=\"M82 80 64 24 103 89Z\"/><path fill=\"#ffca4d\" d=\"M42 44Q59 39 74 35L80 45Q59 53 34 57Z\" stroke-width=\"3\"/><path fill=\"#ffdc62\" d=\"m58 52 4 10 11 1-8 7 2 10-9-5-10 5 2-10-8-7 11-1Z\" stroke-width=\"2\"/><path stroke=\"#6de2dc\" d=\"m33 66 4 5m44-19 4 5\"/><path stroke=\"#ff7495\" d=\"m76 70 5-4M58 32l4-4\"/><path stroke=\"#ffdd79\" d=\"m23 41-6-7m77 6 7-7\"/><path stroke=\"#f86992\" d=\"m34 24-2-8m69 43 7-1\"/><path stroke=\"#57c8cc\" d=\"m84 20 3-8M16 59l5 1\"/><path fill=\"#ffc43e\" d=\"M49 10Q48 2 58 5Q65 0 69 9Q79 10 73 20Q76 27 65 26Q58 34 52 26Q42 27 46 19Q39 14 49 10Z\" stroke-width=\"4\"/><path d=\"M52 15 58 11\" stroke=\"#fff1a1\" stroke-width=\"4\"/><path fill=\"#f5a62b\" d=\"M10 83Q59 69 110 83L114 104Q113 110 105 109Q61 99 15 109Q6 111 6 104Z\"/><path d=\"M13 86Q59 74 107 86L109 100Q60 89 11 101Z\" fill=\"#ffda64\" stroke=\"none\"/><path d=\"M12 87Q60 74 108 87\" stroke=\"#fff1ab\" stroke-width=\"3\"/><g stroke-width=\"4.5\"><path d=\"M31 89Q31 85 36 85Q44 85 40 91L32 99 42 98\"/><rect x=\"48\" y=\"84\" width=\"10\" height=\"13\" rx=\"4\"/><path d=\"M64 87Q65 83 69 84Q77 84 73 90L65 97H75M81 85 91 86 83 99\"/></g></svg>" };
+  function accessoryCost(key) {
+    return ACCS[key].price == null ? 5 : ACCS[key].price;
+  }
+  // Offer custom headwear on each currency tab. All tabs share ownership.
+  document.querySelectorAll('.accitem[data-acc="shades"]').forEach(function (first) {
+    Object.keys(ACCS).forEach(function (key) {
+      var accessory = ACCS[key];
+      if (!accessory.art) return;
+      var item = first.cloneNode(true);
+      item.id = first.id.replace(/shades$/, key);
+      item.dataset.acc = key;
+      item.querySelector('.emoji').innerHTML = accessory.art;
+      item.querySelector('p').textContent = accessory.name;
+      item.querySelector('.match').textContent = '';
+      first.parentNode.insertBefore(item, first);
+    });
+  });
   var ownedAccs = [];
   var ownedArmor = [];
   var equip = {};
@@ -14679,12 +14701,10 @@ var qrcode = function() {
     });
     return armorCache[fam];
   }
-  function armorPieces(fam) {
-    var col = FAMCOLOR[fam] || '#9a94a8';
-    var w = WORLD_OF[fam] || 'grassy';
+  function armorFit(fam) {
     // Measured against the battle SVG. All dimensions are percentages.
     // Helmet x, seat y, width, chest x, chest y, width. Zero omits the plate.
-    var fit = {
+    return {
       earth: [50, 18, 42, 50, 58, 38],
       fire: [50, 32, 48, 50, 71, 44],
       water: [38, 26, 45, 25, 63, 32],
@@ -14724,6 +14744,11 @@ var qrcode = function() {
       magma: [48.4, 41, 52, 48.4, 70, 46],
       geyser: [50, 51.8, 52, 0, 0, 0]
     }[fam];
+  }
+  function armorPieces(fam) {
+    var col = FAMCOLOR[fam] || '#9a94a8';
+    var w = WORLD_OF[fam] || 'grassy';
+    var fit = armorFit(fam);
     var helm, chest;
     if (w === 'uhard') {
       helm = '<path d="M 24 44 L 36 12 L 60 20 L 84 12 L 96 44 L 82 48 Q 60 40 38 48 Z" fill="' + col + '" stroke="#2b2340" stroke-width="4" stroke-linejoin="round"/>' +
@@ -14828,7 +14853,7 @@ var qrcode = function() {
   }
   function accHtml(fam, star, forced) {
     var a = forced || equip[fam];
-    if (!a) return '';
+    if (!a || !ACCS[a]) return '';
     var e = EYE[fam + '-' + (star || 1)] || [50, 45];
     var x = e[0], y = e[1], pos;
     if (a === 'shades' && fam === 'heart' && star === 3) { x = 50; y = 24; }
@@ -14883,10 +14908,14 @@ var qrcode = function() {
       var ax = Array.isArray(seat) ? seat[0] : 50;
       var ay = Array.isArray(seat) ? seat[1] : seat;
       var size = Math.min(34, 15 + ay * 0.68);
-      var brim = {earth:9,fire:24,water:16,wind:2,dark:4,fairy:13,moss:39,tree:12,cloud:25,light:12,firework:26,rain:17,coal:20,gem:9,gold:12,copper:14,cloth:19,heart:12,brick:15,glass:4,mars:31,venus:18,jupiter:28,saturn:30,river:20,heat:36,cactus:14,tumbleweed:10,root:2,mud:30,cave:12,firefly:5,tornado:12,lightning:2,thunder:20,hail:10,ash:14,obsidian:23,magma:35,geyser:44}[fam];
-      pos = '--brim:' + brim + '%;--hat-size:' + Math.min(29, 14 + brim * 0.54) + 'cqw;left:' + ax + '%;top:' + (ay + 1.6) + '%;transform:translate(-50%,-86%);font-size:' + size + 'cqw;';
+      var brim = {earth:6,fire:17,water:12,wind:-4,dark:0,fairy:13,moss:39,tree:12,cloud:25,light:12,firework:26,rain:17,coal:20,gem:9,gold:12,copper:14,cloth:19,heart:12,brick:15,glass:4,mars:31,venus:18,jupiter:28,saturn:30,river:20,heat:36,cactus:14,tumbleweed:10,root:2,mud:30,cave:12,firefly:5,tornado:12,lightning:2,thunder:20,hail:10,ash:14,obsidian:23,magma:35,geyser:44}[fam];
+      var helmet = armorFit(fam);
+      var helmX = helmet ? helmet[0] : (fam === 'cloud' ? 52 : ax);
+      pos = '--helm-x:' + helmX + '%;--brim:' + brim + '%;--hat-size:' + Math.max(15, Math.min(29, 14 + brim * 0.54)) + 'cqw;left:' + ax + '%;top:' + (ay + 1.6) + '%;transform:translate(-50%,-86%);font-size:' + size + 'cqw;';
     }
-    return '<div class="accessory' + (a === 'tophat' || a === 'crown' || a === 'bow' ? ' headgear' : '') + '" style="' + pos + '">' + ACCS[a].emoji + '</div>';
+    var item = ACCS[a];
+    var classes = 'accessory' + (item.slot === 'head' ? ' headgear' : '') + (item.art ? ' custom-art' : '');
+    return '<div class="' + classes + '" data-worn="' + a + '" style="' + pos + '">' + (item.art || item.emoji) + '</div>';
   }
   var battleLevel = 1;
   var madRush = false;
@@ -15472,12 +15501,9 @@ var qrcode = function() {
     var st = +el.dataset.star || 1;
     if (st > 1) {
       el.dataset.star = st - 1;
-      // hats stay on until you POOF (armor bits also use .accessory — find the real emoji one)
-      var worn = null;
-      [].forEach.call(el.querySelectorAll('.accessory'), function (a) {
-        var em = a.textContent.trim();
-        Object.keys(ACCS).forEach(function (k) { if (ACCS[k].emoji === em) worn = k; });
-      });
+      // Keep the item through devolution, including hand-drawn accessories.
+      var accessory = el.querySelector('[data-worn]');
+      var worn = accessory && accessory.dataset.worn;
       var minionFoe = isFoe && (curWorld === 'ghard' || curWorld === 'fhard' || curWorld === 'shard' || curWorld === 'uhard');
       el.innerHTML = formSvg(minionFoe ? el.dataset.name + 'minion' : el.dataset.name, st - 1) + (worn ? accHtml(el.dataset.name, st - 1, worn) : '') + '<span class="bstars">' + wstars(st - 1) + '</span>';
       var c = center(el);
@@ -16291,7 +16317,8 @@ var qrcode = function() {
     document.querySelectorAll('.accitem').forEach(function (item) {
       var owned = ownedAccs.indexOf(item.dataset.acc) > -1;
       item.classList.toggle('owned', owned);
-      item.querySelector('.match').textContent = owned ? '✅ owned!' : CEMOJI[item.dataset.cur === 'gold' ? 'grassy' : (item.dataset.cur || 'grassy')] + ' 5 coins';
+      var cost = accessoryCost(item.dataset.acc);
+      item.querySelector('.match').textContent = owned ? '✅ owned!' : cost === 0 ? '🎁 FREE!' : CEMOJI[item.dataset.cur === 'gold' ? 'grassy' : (item.dataset.cur || 'grassy')] + ' ' + cost + ' coins';
     });
   }
   document.querySelectorAll('.shopevo').forEach(function (item) {
@@ -16344,12 +16371,14 @@ var qrcode = function() {
         return;
       }
       var cw = item.dataset.cur === 'gold' ? 'grassy' : (item.dataset.cur || 'grassy');
-      if (walletOf(cw) < 5) { msg.textContent = CEMOJI[cw] + ' You need 5 ' + CNAME[cw] + ' — you have ' + walletOf(cw) + '. Win battles to earn more!'; return; }
-      walletAdd(cw, -5);
+      var cost = accessoryCost(acc);
+      if (walletOf(cw) < cost) { msg.textContent = CEMOJI[cw] + ' You need ' + cost + ' ' + CNAME[cw] + ' — you have ' + walletOf(cw) + '. Win battles to earn more!'; return; }
+      if (cost) walletAdd(cw, -cost);
       ownedAccs.push(acc);
-      showUndo({ kind: 'acc', acc: acc, price: 5, cur: cw });
+      if (cost) showUndo({ kind: 'acc', acc: acc, price: cost, cur: cw });
+      else { lastPurchase = null; document.getElementById('undoBtn').hidden = true; }
       showCoins(); saveGame(); updateShop(); refreshAccBtns();
-      msg.innerHTML = '🎉 You bought the ' + ACCS[acc].name + ' ' + ACCS[acc].emoji + '! <b>Who wears it?</b> Tap a blob:';
+      msg.innerHTML = (cost ? '🎉 You bought the ' : '🎁 Free gift! You got the ') + ACCS[acc].name + ' ' + ACCS[acc].emoji + '! <b>Who wears it?</b> Tap a blob:';
       accWearPicker(acc, msg);
     });
   });
