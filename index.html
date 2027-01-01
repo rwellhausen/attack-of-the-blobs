@@ -739,7 +739,7 @@ button.back.holdFight{position:static;background:#9eefd7;font-size:0.95rem;paddi
 #screen-pvp.dueling #pvpPoster:not([hidden]){overflow:auto;max-height:32dvh}
 </style></head>
 <body>
-<dialog id="fightPause" aria-labelledby="pauseTitle"><h2 id="pauseTitle">Battle paused</h2><p id="pauseOnline" hidden>Your friend is waiting. Online battles expire after 30 minutes without a move.</p><button class="back" id="fightResume" autofocus>Resume</button><button id="fightLeave" class="back" style="position:static;margin:14px auto 0">Leave battle</button></dialog>
+<dialog id="fightPause" aria-labelledby="pauseTitle"><h2 id="pauseTitle">Battle paused</h2><p id="pauseTurn" hidden>Resume to finish this turn.</p><p id="pauseOnline" hidden>Your friend is waiting. Online battles expire after 30 minutes without a move.</p><button class="back" id="fightResume" autofocus>Resume</button><button id="fightLeave" class="back" style="position:static;margin:14px auto 0">Leave battle</button></dialog>
 <dialog id="familyDialog" aria-label="Cloud saves">
 <button id="familyClose">Done</button>
 <div id="familyBody"></div>
@@ -807,7 +807,7 @@ button.back.holdFight{position:static;background:#9eefd7;font-size:0.95rem;paddi
   <path d="M 205 295 q 55 52 110 0 q -12 40 -55 40 q -43 0 -55 -40 Z" fill="#ffffff" class="outline mid"/>
 
 </svg></div><p class="inventor-caption">William <span>the inventor of every blob</span></p></div>
-    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 17:28</p>
+    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 17:32</p>
     <p class="note" style="font-size:0.95rem;opacity:0.65;margin-top:4px">© 2026 William · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-NC 4.0</a></p>
 </div>
 
@@ -14341,7 +14341,7 @@ function landscape(stage,w){
   }
   function currentSaveObj() {
     stashWorld();
-    return { v: 2, cur: curWorld, worlds: worldsData, coins: coins, coinsF: coinsF, coinsS: coinsS, coinsU: coinsU, coinsC: coinsC, coinsSp: coinsSp, universalCoins: universalCoins, sci: sciProgress, rush: rushProgress, hardG: hardGrassy ? 1 : 0, hardF: hardForest ? 1 : 0, hardS: hardSkies ? 1 : 0, hardU: hardUnder ? 1 : 0, king: kingSeen ? 1 : 0, sciDone: (sciDone || sciProgress >= 6) ? 1 : 0, rushDone: (rushDone || rushProgress >= 6) ? 1 : 0, accs: ownedAccs, armor: ownedArmor, equip: equip, name: playerName, pops: popped };
+    return { v: 2, cur: curWorld, worlds: worldsData, coins: coins, coinsF: coinsF, coinsS: coinsS, coinsU: coinsU, coinsC: coinsC, coinsSp: coinsSp, universalCoins: universalCoins, computerFights:computerFights, sci: sciProgress, rush: rushProgress, hardG: hardGrassy ? 1 : 0, hardF: hardForest ? 1 : 0, hardS: hardSkies ? 1 : 0, hardU: hardUnder ? 1 : 0, king: kingSeen ? 1 : 0, sciDone: (sciDone || sciProgress >= 6) ? 1 : 0, rushDone: (rushDone || rushProgress >= 6) ? 1 : 0, accs: ownedAccs, armor: ownedArmor, equip: equip, name: playerName, pops: popped };
   }
   function saveGame() {
     if (!playerName) return;   // no ghost profiles — name first!
@@ -14365,6 +14365,7 @@ function landscape(stage,w){
     team = d.team || []; goldLevels = d.gold || []; chosenBlob = d.chosen || null; enemyTeam = d.enemyTeam || [];
     teamStars = d.stars || {};
     coins = s.coins || 0; coinsF = s.coinsF || 0; coinsS = s.coinsS || 0; coinsU = s.coinsU || 0; coinsC = s.coinsC || 0; coinsSp = s.coinsSp || 0;
+    computerFights = s.computerFights || {};
     universalCoins = Number.isSafeInteger(s.universalCoins) && s.universalCoins > 0 ? s.universalCoins : 0;
     if (SANDBOX) { coins = Math.max(coins, 1000); coinsF = Math.max(coinsF, 1000); coinsS = Math.max(coinsS, 1000); coinsU = Math.max(coinsU, 1000); coinsC = Math.max(coinsC, 1000); coinsSp = Math.max(coinsSp, 1000); }
     ownedAccs = s.accs || []; ownedArmor = s.armor || []; equip = s.equip || {};
@@ -14396,7 +14397,7 @@ function landscape(stage,w){
       });
     }
     applyGold(); refreshWorldLocks(); showCoins(); refreshAccBtns(); refreshProfile();
-    if (team.length && enemyTeam.length) startBattle(); else setFighters();
+    setFighters();
   }
   function switchProfile(name) {
     if (playerName) saveGame();
@@ -14867,6 +14868,7 @@ function landscape(stage,w){
   var coinsU = 0;
   var coinsC = 0;
   var coinsSp = 0;
+  var computerFights = {};
   var universalCoins = 0;
   var fx = {"rescue": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g stroke=\"#2b2340\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path fill=\"#ff797e\" d=\"M9 88L28 36 64 72Z\"/><path fill=\"#ffcf55\" d=\"M16 70L22 52 44 78 29 83Z\"/><ellipse cx=\"46\" cy=\"54\" rx=\"25\" ry=\"9\" transform=\"rotate(45 46 54)\" fill=\"#a34780\"/><path fill=\"none\" d=\"M46 49Q31 25 46 10M58 53Q74 42 91 55\" stroke=\"#3b967a\"/><path d=\"M62 22L70 8 77 20 92 22 81 33 84 46 70 40 57 46 59 32 50 23Z\" fill=\"#ffd65a\"/><path stroke=\"#bf4576\" d=\"M18 22l6 4M82 73l1-6\"/><circle cx=\"37\" cy=\"65\" r=\"3\" fill=\"#261d3e\" stroke=\"none\"/><circle cx=\"27\" cy=\"58\" r=\"3\" fill=\"#261d3e\" stroke=\"none\"/></g></svg>", "alarm": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g transform=\"rotate(9 50 50)\"><path d=\"M 44 16 Q 50 10 57 15 Q 62 20 60 30 L 55 58 Q 54 65 49 65 Q 44 65 43 58 L 40 28 Q 39 20 44 16 Z\" fill=\"#ffb703\" stroke=\"#2b2340\" stroke-width=\"7\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"82\" r=\"9\" fill=\"#ffb703\" stroke=\"#2b2340\" stroke-width=\"7\"/></g><path d=\"M 18 22 L 26 30 M 82 18 L 75 27 M 88 44 L 78 46\" fill=\"none\" stroke=\"#2b2340\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>", "poof": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g stroke=\"#2b2340\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path fill=\"#e0daff\" d=\"M19 71Q2 60 17 44Q10 24 34 26C39 6 75 9 73 33C99 28 99 66 83 66Q79 87 57 78Q39 93 30 76Z\"/><path fill=\"#fffaf4\" stroke=\"none\" d=\"M24 57Q12 42 32 38Q39 19 57 23Q68 24 67 42Q85 36 84 51Q82 62 68 56Q56 67 42 58Q34 66 24 57\"/><path fill=\"none\" d=\"M37 63Q26 54 37 47Q48 42 53 51M61 70Q70 66 68 58\"/><circle cx=\"12\" cy=\"83\" r=\"6\" fill=\"#fff\"/><circle cx=\"87\" cy=\"19\" r=\"5\" fill=\"#fff\"/></g></svg>", "impact": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g stroke=\"#2b2340\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path fill=\"#fc7953\" stroke-width=\"5\" d=\"M47 4L58 26 88 11 76 40 96 52 72 60 84 88 54 73 39 95 33 70 6 83 20 55 4 36 30 38 20 12 43 26Z\"/><path fill=\"#ffe372\" stroke-width=\"0\" d=\"M45 33L65 24 58 46 79 49 55 57 46 76 39 57 21 59 39 46Z\"/><g transform=\"translate(48 49) scale(0.8)\"><path fill=\"#fff7da\" stroke-width=\"4\" d=\"M0 -20L6 -6 20 0 6 6 0 20 -6 6 -20 0 -6 -6Z\"/></g></g></svg>", "block": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g stroke=\"#2b2340\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path fill=\"#5991d3\" stroke-width=\"5\" d=\"M50 7Q64 20 85 19V47Q83 76 50 92Q16 77 15 47V19Q38 20 50 7Z\"/><path fill=\"#94dcff\" stroke-width=\"0\" d=\"M50 19V79Q25 64 26 29Z\"/><path fill=\"none\" stroke=\"#fff1ae\" stroke-width=\"7\" d=\"M37 46L47 57 65 37\"/><g transform=\"translate(77 32) scale(1.05)\"><path fill=\"#ffef97\" stroke-width=\"4\" d=\"M0 -20L6 -6 20 0 6 6 0 20 -6 6 -20 0 -6 -6Z\"/></g><g transform=\"translate(21 70) scale(0.65)\"><path fill=\"#fff1bc\" stroke-width=\"4\" d=\"M0 -20L6 -6 20 0 6 6 0 20 -6 6 -20 0 -6 -6Z\"/></g></g></svg>", "dust": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g stroke=\"#2b2340\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path fill=\"#e4d8f6\" stroke-width=\"5\" d=\"M27 71Q16 57 35 51Q28 28 49 30C62 4 96 26 86 48C102 76 69 82 64 72Q52 92 27 71Z\"/><path fill=\"none\" stroke=\"#fff8ff\" stroke-width=\"5\" d=\"M52 41Q55 27 70 33\"/><path fill=\"none\" stroke=\"#2b2340\" stroke-width=\"5\" d=\"M7 43H24M4 67H40M53 64Q42 51 56 49Q66 46 67 56\"/></g></svg>", "target": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g stroke=\"#2b2340\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle fill=\"#fff3e1\" cx=\"48\" cy=\"52\" r=\"37\" stroke-width=\"5\"/><circle fill=\"#d33e48\" cx=\"48\" cy=\"52\" r=\"29\" stroke-width=\"0\"/><circle fill=\"#fffae9\" cx=\"48\" cy=\"52\" r=\"20\" stroke-width=\"0\"/><circle fill=\"#d33e48\" cx=\"48\" cy=\"52\" r=\"11\" stroke-width=\"0\"/><path fill=\"none\" stroke=\"#2b2340\" stroke-width=\"7\" d=\"M48 52L79 21\"/><path fill=\"#54dccf\" stroke-width=\"4\" d=\"M66 34L68 18 82 5 82 19 96 19 81 34Z\"/></g></svg>", "charge": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g stroke=\"#2b2340\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path fill=\"#ffca35\" stroke-width=\"5\" d=\"M51 5H83L58 39H86L28 95 41 57H14Z\"/><path fill=\"none\" stroke=\"#fff9df\" stroke-width=\"5\" d=\"M58 14L34 46H48\"/></g></svg>", "grassy": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 520 520\"><circle cx=\"260\" cy=\"260\" r=\"230\" fill=\"#7fbf6f\" stroke=\"#2b2340\" stroke-width=\"24\"/><circle cx=\"260\" cy=\"260\" r=\"185\" fill=\"#b5e0a5\" stroke=\"#2b2340\" stroke-width=\"16\"/><circle cx=\"260\" cy=\"275\" r=\"115\" fill=\"#7fbf6f\" stroke=\"#2b2340\" stroke-width=\"24\"/><circle cx=\"225\" cy=\"260\" r=\"16\" fill=\"#2b2340\"/><circle cx=\"295\" cy=\"260\" r=\"16\" fill=\"#2b2340\"/></svg>", "forest": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 520 520\"><circle cx=\"260\" cy=\"260\" r=\"230\" fill=\"#5d4a8a\" stroke=\"#2b2340\" stroke-width=\"24\"/><circle cx=\"260\" cy=\"260\" r=\"185\" fill=\"#8f7cc0\" stroke=\"#2b2340\" stroke-width=\"16\"/><circle cx=\"260\" cy=\"275\" r=\"115\" fill=\"#5d4a8a\" stroke=\"#2b2340\" stroke-width=\"24\"/><circle cx=\"225\" cy=\"260\" r=\"16\" fill=\"#2b2340\"/><circle cx=\"295\" cy=\"260\" r=\"16\" fill=\"#2b2340\"/></svg>", "skies": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 520 520\"><circle cx=\"260\" cy=\"260\" r=\"230\" fill=\"#8fc7ef\" stroke=\"#2b2340\" stroke-width=\"24\"/><circle cx=\"260\" cy=\"260\" r=\"185\" fill=\"#d4eafc\" stroke=\"#2b2340\" stroke-width=\"16\"/><circle cx=\"260\" cy=\"275\" r=\"115\" fill=\"#8fc7ef\" stroke=\"#2b2340\" stroke-width=\"24\"/><circle cx=\"225\" cy=\"260\" r=\"16\" fill=\"#2b2340\"/><circle cx=\"295\" cy=\"260\" r=\"16\" fill=\"#2b2340\"/></svg>", "underground": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 520 520\"><circle cx=\"260\" cy=\"260\" r=\"230\" fill=\"#5c7fd6\" stroke=\"#2b2340\" stroke-width=\"24\"/><circle cx=\"260\" cy=\"260\" r=\"185\" fill=\"#a8c1f0\" stroke=\"#2b2340\" stroke-width=\"16\"/><circle cx=\"260\" cy=\"275\" r=\"115\" fill=\"#5c7fd6\" stroke=\"#2b2340\" stroke-width=\"24\"/><circle cx=\"225\" cy=\"260\" r=\"16\" fill=\"#2b2340\"/><circle cx=\"295\" cy=\"260\" r=\"16\" fill=\"#2b2340\"/><path d=\"M 120 150 q 30 -40 85 -48\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"26\" stroke-linecap=\"round\" opacity=\"0.95\"/></svg>", "city": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 520 520\"><circle cx=\"260\" cy=\"260\" r=\"230\" fill=\"#9a9aa5\" stroke=\"#2b2340\" stroke-width=\"24\"/><circle cx=\"260\" cy=\"260\" r=\"185\" fill=\"#cfcfd8\" stroke=\"#2b2340\" stroke-width=\"16\"/><circle cx=\"260\" cy=\"275\" r=\"115\" fill=\"#9a9aa5\" stroke=\"#2b2340\" stroke-width=\"24\"/><circle cx=\"225\" cy=\"260\" r=\"16\" fill=\"#2b2340\"/><circle cx=\"295\" cy=\"260\" r=\"16\" fill=\"#2b2340\"/></svg>", "solar": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 520 520\"><circle cx=\"260\" cy=\"260\" r=\"230\" fill=\"#1b1533\" stroke=\"#fff6e0\" stroke-width=\"26\"/><circle cx=\"260\" cy=\"260\" r=\"180\" fill=\"#3a3160\" stroke=\"#fff6e0\" stroke-width=\"14\"/><g fill=\"#fff6e0\"><circle cx=\"150\" cy=\"150\" r=\"12\"/><circle cx=\"380\" cy=\"180\" r=\"9\"/><circle cx=\"350\" cy=\"380\" r=\"11\"/><circle cx=\"140\" cy=\"350\" r=\"8\"/></g><circle cx=\"260\" cy=\"275\" r=\"112\" fill=\"#1b1533\" stroke=\"#fff6e0\" stroke-width=\"18\"/><circle cx=\"225\" cy=\"260\" r=\"16\" fill=\"#fff6e0\"/><circle cx=\"295\" cy=\"260\" r=\"16\" fill=\"#fff6e0\"/></svg>"};
   // The original symbols are shorthand for our own vector art.
@@ -15312,9 +15314,60 @@ function landscape(stage,w){
     }); });
     return !any;
   }
+  // One unfinished encounter per level, owned by this profile in this world.
+  function currentEncounter() {
+    return battleLevel<50 && worldsData[curWorld]?.encounters?.[battleLevel];
+  }
+  function rememberTurn() {
+    var fight = currentEncounter();
+    if (!fight || battleState !== 'ready') return;
+    function status(el) {
+      return {fam:el.dataset.name,star:+el.dataset.star,alive:el.style.visibility!=='hidden'&&!el.dataset.dead,
+              armor:el.dataset.armored==='1'};
+    }
+    fight.us = Array.from(yourSpan.querySelectorAll('.teammate'),status);
+    fight.them = Array.from(enemySpan.querySelectorAll('.foe'),status);
+    if(rally)fight.charge={turn:rally.turn,us:rally.us,them:rally.them,mark:Array.from(enemySpan.querySelectorAll('.foe')).indexOf(rally.mark)};
+    saveGame();
+  }
+  function restoreTurn() {
+    const fight = currentEncounter();
+    if (!fight?.them || !fight.us) return false;
+    const foes = [...enemySpan.querySelectorAll('.foe')];
+    function restore(el,b,foe) {
+      if (!b || b.fam!==el.dataset.name || ![1,2,3].includes(b.star)) return;
+      if(!b.alive){
+        el.style.visibility='hidden';
+        if(foe)el.dataset.dead='1';
+        return;
+      }
+      if(+el.dataset.star===b.star && (el.dataset.armored==='1')===b.armor)return;
+      const worn=el.querySelector('[data-worn]')?.dataset.worn;
+      const minion=foe && ['ghard','fhard','shard','uhard'].includes(curWorld);
+      el.dataset.star=b.star;
+      el.dataset.armored=b.armor?'1':'';
+      el.innerHTML=formSvg(b.fam+(minion?'minion':''),b.star)+(b.armor?armorHtml(b.fam):'')+
+        (worn?accHtml(b.fam,b.star,worn):'')+'<span class="bstars">'+wstars(b.star)+'</span>';
+    }
+    foes.forEach((el,i)=>restore(el,fight.them[i],true));
+    yourSpan.querySelectorAll('.teammate').forEach(el=>restore(el,fight.us.find(b=>b.fam===el.dataset.name),false));
+    if(rally && fight.charge){
+      const c=fight.charge;
+      Object.assign(rally,{turn:c.turn,us:c.us,them:c.them,mark:foes[c.mark]||null});
+      rally.mark?.classList.add('charging');
+      rallyNote(rally,rally.mark?'Hit the ⚡ enemy to stop a second attack!':'If nobody can hit, the higher ⚡ score wins.');
+    }
+    setMsg('Your turn! Tap your Blob.', 'left');
+    return true;
+  }
   function newEnemy() {
     var fams = WCONF[curWorld].fams;
     var count = battleLevel >= 20 ? 4 : (battleLevel >= 10 ? 3 : (battleLevel >= 5 ? 2 : 1));
+    const saved=currentEncounter();
+    if(saved && saved.foes?.length===count && saved.foes.every(f=>fams.includes(f))){
+      enemyTeam=saved.foes.slice();
+      return;
+    }
     var tries = 0;
     do {
       enemyTeam = [];
@@ -15322,6 +15375,10 @@ function landscape(stage,w){
       tries++;
       // stalemate teams are usually re-rolled, but ~15% sneak through — William's rule
     } while (wouldStalemate(enemyTeam) && Math.random() > 0.15 && tries < 12);
+    if(battleLevel<50){
+      const levels=worldsData[curWorld].encounters ||= {};
+      levels[battleLevel]={foes:enemyTeam.slice()};
+    }
     saveGame();
   }
   function showCoins() {
@@ -15645,7 +15702,10 @@ function landscape(stage,w){
       for(const a of animations)a.pause()
       if(actx?.state==='running'){audio=actx;audio.suspend().catch(()=>{})}
       document.getElementById('pauseOnline').hidden=!online
-      document.getElementById('fightLeave').hidden=online
+      const resolving=screen==='screen-battle'&&battleState==='busy'
+      document.getElementById('pauseTurn').hidden=!resolving
+      document.getElementById('fightLeave').hidden=online||resolving
+      document.getElementById('fightLeave').textContent=(screen==='screen-battle'&&!bossMode||screen==='screen-pvp'&&window.duel?.computer())?'Save and leave':'Leave battle'
       dialog.showModal()
     }
     function resume(){
@@ -15790,6 +15850,7 @@ function landscape(stage,w){
     }
     yourSpan.querySelectorAll('.teammate').forEach(function (m) { m.style.visibility = 'visible'; });
     document.getElementById('battleTitle').textContent = '⚔️ ' + WCONF[curWorld].name + ' — Level ' + battleLevel;
+    if(restoreTurn())return;
     if (isStalemate()) {
       setMsg('🤝 STALEMATE! Tap "Battle again"!');
       battleState = 'over';
@@ -15798,6 +15859,7 @@ function landscape(stage,w){
     } else {
       setMsg('Tap your Blob.', 'left');
       planCharge();
+      rememberTurn();
     }
   }
   function center(el, container) {
@@ -15972,12 +16034,17 @@ function landscape(stage,w){
   // the moment the fight ends, so the coins the message just announced can be spent right
   // away (tap = Shop, Back returns here). Story and hard worlds only — never the mad rush
   // or the Scientist, and 2-Player wins pay a universal coin.
+  function clearEncounter(){
+    if(currentEncounter())delete worldsData[curWorld].encounters[battleLevel];
+  }
   function fightOverBadge() {
+    if(currentEncounter()){clearEncounter();saveGame()}
     document.getElementById('storyPause').hidden=true;
     var cb = document.getElementById('coinBadge');
     if (cb && battleState === 'over' && !madRush && !sciFight && current() === 'screen-battle') cb.style.display = '';
   }
   function youWin() {
+    clearEncounter();
     if (rally) rallyNote(rally, 'All enemies defeated!');
     var first = winLevel(battleLevel);
     setMsg('💥 POOF! Level ' + battleLevel + ' is GOLD! +' + ((curWorld === 'ghard' || curWorld === 'fhard' || curWorld === 'shard' || curWorld === 'uhard') ? (first ? 5 : 2) : (first ? 3 : 1)) + ' ' + CEMOJI[curWorld]);
@@ -15986,6 +16053,7 @@ function landscape(stage,w){
     if (battleLevel < 50) document.getElementById('nextBtn').hidden = false;
   }
   function youLose() {
+    clearEncounter();
     addCoins(-1); saveGame();
     setMsg('😵 Team out! −1 ' + CEMOJI[curWorld] + ' — tap "Battle again"!');
     battleState = 'over'; document.getElementById('storyPause').hidden=true;
@@ -16014,6 +16082,7 @@ function landscape(stage,w){
     battleState = 'ready';
     setMsg('Tap your Blob.', 'left');
     planCharge();
+    rememberTurn();
   }
   function cancelClash(aEl, bEl, aFam, bFam, done) {
     shoot(aEl, bEl, PROJ[aFam], true, function () {});
@@ -18861,8 +18930,17 @@ window.duel=(()=>{
      ['fair','Fair Fight','Borrow 4 Blobs. One wears armor.'],
      ['collection','Collection Battle','Pick 1 to 3 of yours. The computer matches your stars.']
    ]){
-     const option=btn('',()=>computerPick(format),'format')
-     node('strong',title,'',option);node('small',description,'',option)
+     const saved=computerFights[format]
+     const option=btn('',()=>{
+       if(!saved)return computerPick(format)
+       originalTeams=structuredClone(saved.original)
+       state=structuredClone(saved.match)
+       state.names=[name(),'Computer']
+       pane.close()
+       arenaView()
+     },'format')
+     node('strong',saved?'Resume '+title:title,'',option)
+     node('small',saved?'Battle '+saved.match.round+' · '+(saved.match.turn?'Computer’s turn':'Your turn'):description,'',option)
    }
    node('p','Win 1 universal coin · Spend it in any world','hint')
  }
@@ -19132,6 +19210,15 @@ window.duel=(()=>{
    if(prev&&prev.rev>=next.rev)return
    if(mode==='arena'&&fightClock.paused())fightClock.resume()
    state=next
+   if(practice){
+     if(next.phase==='fight'){
+       computerFights[next.format]={match:structuredClone(next),original:structuredClone(originalTeams)}
+       saveGame()
+     }else if(next.phase==='over'){
+       delete computerFights[next.format]
+       if(next.winner!==next.i)saveGame()
+     }
+   }
    if(next.phase==='over' && next.winner===next.i){
      if(practice){
        if(prev?.phase==='fight')rewardVictory(playerName)
