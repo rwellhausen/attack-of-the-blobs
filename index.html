@@ -208,6 +208,7 @@
   #screen-pvp-pick.noname #pvpPickMsg, #screen-pvp-pick.noname #pvpReadyRow { display:none; }
   #screen-pvp-pick:not(.noname) #pvpWhoLine, #screen-pvp-pick:not(.noname) #pvpProfRow,
   #screen-pvp-pick:not(.noname) #pvpPortPanel { display:none; }
+  #screen-blobdex .accbtn:disabled { color:#54515e;background:#e5e4e9;border-color:#928e9c;box-shadow:none;cursor:default;transform:none;opacity:1; }
   .accbtn { font-size:0.95rem !important; padding:4px 12px !important; margin-left:10px; vertical-align:middle; }
   .pvpcard.chosen { outline:5px solid #ffb703; transform:translateY(-4px); background:#ffe9a8 !important; }
   .pvpcard.owned { background:var(--paper) !important; border-color:#8a8798; opacity:0.55; }
@@ -13886,6 +13887,7 @@ var qrcode = function() {
     screens.forEach(function (s) { document.getElementById(s).hidden = (s !== id); });
     if (familyCloud) familyCloud.screen(id);
     backBtn.hidden = (id === 'screen-home');
+    if (id === 'screen-blobdex') refreshDexOwnership();
     if (id === 'screen-levels' || id === 'screen-levels-forest' || id === 'screen-levels-skies' || id === 'screen-levels-underground') { try { applyHardUI(); } catch (e) {} }
     var ub = document.getElementById('undoBtn');
     if (ub && id !== 'screen-shop') { ub.hidden = true; lastPurchase = null; }
@@ -15948,6 +15950,7 @@ function landscape(stage,w){
     storyDelay(function () { cloud.remove(); if (done) done(); }, 900);
   }
   function refreshDexOwnership() {
+    refreshAccBtns();
     document.querySelectorAll('#screen-blobdex h3.element').forEach(function (h) {
       Object.keys(NAMES).forEach(function (fam) {
         if (h.textContent.indexOf(NAMES[fam]) !== 0) return;
@@ -17139,6 +17142,7 @@ function landscape(stage,w){
       var t = teamOfWorld(p.w);
       var ix = t.indexOf(p.fam);
       if (ix > -1) t.splice(ix, 1);
+      refreshDexOwnership();
     } else if (p.kind === 'evo') {
       var st = starsOfWorld(p.w);
       if (p.prev > 1) st[p.fam] = p.prev; else delete st[p.fam];
@@ -17204,6 +17208,7 @@ function landscape(stage,w){
       if (spendable(w) < 5) { msg.textContent = CEMOJI[w] + ' You need 5 ' + 'coins. You have ' + spendable(w) + '. Win battles in that world to earn more!'; return; }
       var shared = payShop(w, 5);
       teamArr.push(name);
+      refreshDexOwnership();
       showUndo({ kind: 'blob', shared: shared, fam: name, w: w, price: 5, cur: w });
       showCoins();
       saveGame();
@@ -17657,10 +17662,20 @@ function landscape(stage,w){
   });
 
   // ➕ dress-up buttons in the blob-dex
+  function ownsDexBlob(fam) {
+    return teamOfWorld(WORLD_OF[fam]).includes(fam);
+  }
   function refreshAccBtns() {
     Object.keys(NAMES).forEach(function (fam) {
       var b = document.getElementById('accbtn-' + fam);
       if (!b) return;
+      b.disabled = !ownsDexBlob(fam);
+      if (b.disabled) {
+        b.textContent = 'Accessories locked';
+        b.title = 'Add ' + NAMES[fam] + ' to your team first.';
+        return;
+      }
+      b.removeAttribute('title');
       b.innerHTML = equip[fam] ? '➕ ' + accessoryIcon(equip[fam]) + ' ' + ACCS[equip[fam]].name : (ownedAccs.length ? '➕ Add accessories!' : '➕ Accessories');
     });
   }
@@ -17673,6 +17688,7 @@ function landscape(stage,w){
       btn.id = 'accbtn-' + fam;
       h.appendChild(btn);
       tappable(btn, function () {
+        if (!ownsDexBlob(fam)) return;
         if (!ownedAccs.length) { btn.textContent = '➕ buy accessories in the Shop first!'; return; }
         var opts = [''].concat(ownedAccs);
         var cur = opts.indexOf(equip[fam] || '');
