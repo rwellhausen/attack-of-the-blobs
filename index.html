@@ -690,7 +690,7 @@
   <path d="M 205 295 q 55 52 110 0 q -12 40 -55 40 q -43 0 -55 -40 Z" fill="#ffffff" class="outline mid"/>
 
 </svg></div><p class="inventor-caption">William <span>the inventor of every blob</span></p></div>
-    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 14:57</p>
+    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 15:05</p>
     <p class="note" style="font-size:0.95rem;opacity:0.65;margin-top:4px">© 2026 William · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-NC 4.0</a></p>
 </div>
 
@@ -18741,12 +18741,18 @@ window.duel=(()=>{
    btn('Join a battle',join,'paper')
  }
  function join(){
-   screen('join','Join a battle','Enter your friend’s six-digit code.')
+   screen('join','Join a battle','Enter your friend’s three-digit code.')
    const input=node('input','','digits')
-   input.inputMode='numeric';input.autocomplete='off';input.placeholder='000 000';input.setAttribute('aria-label','Battle code')
-   input.oninput=()=>{input.value=input.value.replace(/\D/g,'').slice(0,6)}
+   input.inputMode='numeric';input.autocomplete='off';input.placeholder='123';input.setAttribute('aria-label','Battle code')
+   input.maxLength=3
+   input.oninput=()=>{input.value=input.value.replace(/\D/g,'').slice(0,3);note()}
+   input.onpaste=e=>{
+     const digits=e.clipboardData.getData('text').replace(/\D/g,'')
+     e.preventDefault();input.value=digits.length===3?digits:''
+     note(input.value?'':'Enter exactly three numbers.')
+   }
    const go=btn('Join battle',()=>{
-     if(input.value.length!==6){note('Enter all six numbers.');input.focus();return}
+     if(input.value.length!==3){note('Enter exactly three numbers.');input.focus();return}
      enter('join',input.value)
    })
    input.onkeydown=e=>{if(e.key==='Enter')go.click()};input.focus()
@@ -18915,7 +18921,7 @@ window.duel=(()=>{
    state=next
    if(state.phase==='waiting'){
      screen('invite',title(),'Give this code to your friend.')
-     node('div',seat.code.slice(0,3)+' '+seat.code.slice(3),'digits')
+     node('div',seat.code,'digits')
      node('p','Waiting for your friend…','pulse')
      node('p','Only share with your friend. The code lasts 10 minutes.','hint')
    }else if(state.phase==='picking'){
