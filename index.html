@@ -549,6 +549,78 @@
  #whoCards .whocard:not(.sharedGame):not(.oldGame):not(.addcard){width:min(100%,420px);display:flex;flex-direction:column;align-items:center}
  #whoCards .whocard:not(.sharedGame):not(.oldGame)>svg{height:70px;margin:0}
 }
+</style><style>#duel,#duelExit{font:700 18px/1.28 'Baloo 2',sans-serif;box-sizing:border-box;color:var(--ink);background:var(--paper);border:4px solid;border-radius:28px;padding:15px clamp(12px,4vw,26px) 26px;width:min(94vw,500px);max-width:96vw;max-height:94dvh;box-shadow:0 7px 0 #16152b66;text-align:center;overscroll-behavior:contain}
+#duel::backdrop,#duelExit::backdrop{background:#28213fd6;backdrop-filter:blur(4px)}
+:is(#duel,#duelExit) h2{font-size:clamp(24px,6vw,32px);line-height:1.08;letter-spacing:0;margin:12px 0 6px}
+:is(#duel,#duelExit) p{font-size:17px;color:#554f70;margin:7px auto 15px;max-width:330px}
+:is(#duel,#duelExit,#duelEnd) button{display:block;cursor:pointer;font:800 20px/1.15 'Baloo 2',sans-serif;color:#29223e;background:#9fe9d4;border:3px solid var(--ink);border-radius:17px;padding:13px;width:100%;max-width:340px;margin:12px auto 4px;box-shadow:0 4px 0 #30264450;touch-action:manipulation}
+:is(#duel,#duelExit,#duelEnd) button.paper,#duel button.tiny{background:#ffe9a8}
+:is(#duel,#duelExit,#duelEnd) button:active{transform:translateY(3px);box-shadow:none}
+#duel .dbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#duel .dname{color:var(--muted);overflow-wrap:anywhere}
+#duel button.tiny{width:auto;font-size:16px;padding:7px 12px;border-radius:13px;margin:0}
+#duel .rivals,#duel .lineup{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 16px}
+#duel .rivals div,#duel .lineup div{width:min(27%,12dvh);filter:drop-shadow(0 5px 0 #35264b22)}
+#duel :is(.rivals,.dcard,.lineup) div>svg{width:100%;height:auto;display:block}
+#duel .rivals b{background:#302644;color:#fff4ce;font-size:21px;padding:9px;transform:rotate(-9deg);border-radius:50%}
+#duel .digits{font:800 clamp(28px,8vw,42px)/1.2 'Baloo 2';letter-spacing:.09em;box-sizing:border-box;background:#fffdf7;color:#29223e;border:3px dashed #655a78;border-radius:17px;padding:10px;text-align:center;width:100%;max-width:340px;margin:auto}
+#duel input.digits{border-style:solid}
+#duel .hint{font-size:15px;margin:14px auto 0}
+#duel .pulse{color:#22634d;margin:20px auto 6px}
+#duel .notice,#duelNotice{color:#8f2536;font-weight:800;font-size:16px;margin:6px auto}
+#duel .notice:empty,#duelNotice:empty,#duelEnd:empty{display:none}
+#duel .deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#duel .dcard{background:#fffdf7;font-size:16px;padding:8px 2px 4px;overflow-wrap:anywhere;position:relative;margin:0}
+#duel .dcard div{width:80%;margin:0 auto 6px;max-width:76px}
+#duel .dcard[aria-pressed=true]{background:#ffebae;box-shadow:0 4px 0 #de9229}
+#duel .dcard[aria-pressed=true]::after{content:"✓";position:absolute;top:-4px;right:-4px;border-radius:50%;background:#29664f;color:white;padding:3px 6px}
+#duel .tray{position:sticky;top:-16px;background:var(--paper);z-index:2;padding:2px 0 12px}
+#duel .tray button{margin:0 auto;padding:10px}
+#duel button:disabled{background:#e7e1ed;color:#605572}
+#duelEnd{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:4px 0}
+#duelEnd button{width:auto;font-size:17px;padding:9px 14px;margin:0}
+#duelEnd span{flex-basis:100%;font-weight:700}
+.dueling .sidetag{max-width:44%;font-size:clamp(13px,3.3vw,17px);padding:3px 6px;overflow-wrap:anywhere;box-sizing:border-box}
+.dueling #pvpArena[data-mine="1"] .left,.dueling #pvpArena[data-mine="2"] .right{background:#fff1a1}
+.dueling #pvpMsg{font-size:17px}
+.dueling #pvpTitle{max-width:45%}
+@media(max-height:500px){#duel .rivals{display:none}#duel .deck{grid-template-columns:repeat(auto-fit,minmax(max(22%,76px),1fr))}}
+#duel:has(.formats) .rivals{display:none}
+#duel .format{background:#fffdf7;position:relative;text-align:left;padding:11px 10px 11px 44px;margin:10px auto;font-size:19px}
+#duel .format:before{content:'';position:absolute;left:12px;top:calc(50% - 12px);width:20px;height:20px;background:white;border:3px solid;border-radius:50%}
+#duel .format[aria-pressed=true]{background:#fff0bd}
+#duel .format[aria-pressed=true]:before{background:#22634d;box-shadow:inset 0 0 0 4px white}
+#duel .format small{display:block;color:#554f70;font-size:15px;font-weight:650;line-height:1.2}
+#duel .divider{margin:18px auto 0;font-size:16px}
+#duel .divider+button{margin-top:5px}
+#duel .fairTray{position:sticky;background:var(--paper);top:-15px;padding:8px 0;z-index:3}
+#duel .slots,#duel .fairGrid{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#duel .slot{margin:0;background:#fffdf7;padding:5px 1px;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#duel .slot[aria-pressed=true]{background:#ffe9a8;border-color:#553458}
+#duel .slot div{height:clamp(36px,8dvh,65px);aspect-ratio:1;font-size:30px;display:grid;place-items:center}
+#duel .slot div svg{width:100%;height:auto}
+#duel .slotName{font-size:14px;overflow-wrap:anywhere;line-height:1.1}
+#duel .pickStep{display:flex;align-items:center;justify-content:center;gap:10px;color:#205947;font-size:19px;min-height:32px;margin:10px 0 0}
+#duel .pickStep button:not(.tiny){margin:4px auto}
+#duel .fairGrid{grid-template-columns:repeat(auto-fit,minmax(max(22%,76px),1fr))}
+#duel .fairGrid button{font-size:14px;line-height:1.1;padding:6px 1px;min-width:0}
+#duel .roster h3{margin:16px 0 7px;color:#544569;font-size:16px;letter-spacing:.04em}
+#duel .roster h3:first-child{margin-top:2px}
+#duel:has(.slots) h2{margin-top:3px}
+#duel:has(.slots) p{margin:4px auto}
+#duel .roster{padding-bottom:6px}
+@media(max-height:450px){#duel .slot{flex-direction:row;gap:4px;font-size:12px}#duel .slotName{display:none}#duel .slot div{height:28px}#duel .fairTray{padding:4px 0}#duel .pickStep{margin-top:4px}}
+/* A three-Blob stack gets too small for fingers on a phone held sideways. */
+@media (orientation:landscape) and (max-height:500px) {
+ .dueling :is(#p1Side,#p2Side):has(> :nth-child(3)){flex-direction:row;gap:5px;justify-content:space-around}
+ .dueling :is(#p1Side,#p2Side):has(> :nth-child(3)) .pvpblob{width:min(30%,44cqh)!important}
+ .dueling #pvpArena .fighters{transform:translateY(9px)}
+ .dueling .pvppop{top:19%;font-size:16px;padding:3px 10px}
+}
+
+#duel .worldList{display:block;width:100%;font:800 17px/1.2 'Baloo 2',sans-serif;color:var(--ink);background:#a0ead5;border:3px solid var(--ink);padding:8px 9px;border-radius:13px;margin:0 auto 12px;cursor:pointer}
+#duel .fairGrid button[hidden]{display:none}
+#duel .fairGrid{row-gap:11px}
 </style></head>
 <body>
 <dialog id="familyDialog" aria-label="Cloud saves">
@@ -618,7 +690,7 @@
   <path d="M 205 295 q 55 52 110 0 q -12 40 -55 40 q -43 0 -55 -40 Z" fill="#ffffff" class="outline mid"/>
 
 </svg></div><p class="inventor-caption">William <span>the inventor of every blob</span></p></div>
-    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 14:34</p>
+    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 14:57</p>
     <p class="note" style="font-size:0.95rem;opacity:0.65;margin-top:4px">© 2026 William · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-NC 4.0</a></p>
 </div>
 
@@ -13828,6 +13900,7 @@ var qrcode = function() {
   function goTo(id) { show(id); }
   var shopReturn = null;
   function goBack() {
+    if(window.duel?.back())return;
     var c = current();
     if (c === 'screen-shop' && shopReturn) { var r = shopReturn; shopReturn = null; show(r); return; }
     if (c === 'screen-battle') { if (madRush || sciFight) { renderMystery(); show('screen-mystery'); } else { show(WCONF[curWorld].screen); scrollToFrontier(curWorld); } return; }
@@ -17053,7 +17126,7 @@ function landscape(stage,w){
     if (SANDBOX) return null;
     if (star === 1 && ['fire', 'water', 'earth', 'wind'].indexOf(fam) > -1) return null;   // the four basics are free for everyone — no player fields fewer than 3
     var pname = pvpProfName();
-    if (pname === playerName) saveGame();
+    if (pname === playerName && !window.duel?.active()) saveGame();
     var all = loadAll() || { profiles: {} };
     var s = all.profiles[pname] || {};
     var w = WORLD_OF[fam];
@@ -17177,11 +17250,12 @@ function landscape(stage,w){
       var teamArr = p === 1 ? pvp.p1 : pvp.p2;
       side.innerHTML = teamArr.map(function (b, i) {
         var w = teamArr.length === 1 ? 88 : (teamArr.length === 2 ? 72 : 60);
-        return '<div class="pvpblob" data-player="' + p + '" data-idx="' + i + '" style="width:' + fitW(teamArr.length, w) + ';' + (b.alive ? '' : 'visibility:hidden') + '">' + pvpFormSvg(pvpCardFor(b.fam, b.star)) + accHtml(b.fam, b.star) + '<span class="bstars">' + wstars(b.star) + '</span></div>';
+        return '<div class="pvpblob" data-player="' + p + '" data-idx="' + i + '" style="width:' + fitW(teamArr.length, w) + ';' + (b.alive ? '' : 'visibility:hidden') + '">' + pvpFormSvg(pvpCardFor(b.fam, b.star)) + (window.duel?.playing()?duel.outfit(b):accHtml(b.fam, b.star)) + '<span class="bstars">' + wstars(b.star) + '</span></div>';
       }).join('');
     });
   }
   function pvpLabel(p) {
+    if(window.duel?.playing())return duel.label(p-1);
     var profiles=loadAll(), n1 = pvp.prof1 ? familyCloud.label(profiles,pvp.prof1) : 'Player 1', n2 = pvp.prof2 ? familyCloud.label(profiles,pvp.prof2) : 'Player 2';
     if (n1 === n2) return p === 1 ? n1 + ' (P1)' : n2 + ' (P2)';
     return p === 1 ? n1 : n2;
@@ -17262,8 +17336,10 @@ function landscape(stage,w){
     c.textContent = '🪙';
     pvpArena.appendChild(c);
     setTimeout(function () {
+      if (!c.isConnected) return;
       c.textContent = pvp.turn === 1 ? '🟥' : '🟦';
       setTimeout(function () {
+        if (!c.isConnected) return;
         c.remove();
         pvpPop((pvp.turn === 1 ? '🟥 ' + pvpLabel(1) : '🟦 ' + pvpLabel(2)) + ' goes first!', '', 1700);
         setTimeout(done, 800);
@@ -17305,6 +17381,7 @@ function landscape(stage,w){
     }
   }
   pvpArena.addEventListener('click', function (e) {
+    if(window.duel?.playing()){duel.tap(e);return}
     var el = e.target.closest ? e.target.closest('.pvpblob') : null;
     if (!el) return;
     if (pvp.over) { pvpSetMsg('Battle over! Tap "🔄 New battle"!'); return; }
@@ -17350,7 +17427,7 @@ function landscape(stage,w){
     }, { passive: true });
     tappable(tb, function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
   })();
-  tappable(document.getElementById('battleIcon'), function () { pvpStartPick(1); });
+  tappable(document.getElementById('battleIcon'), function () { duel.open(); });
   tappable(document.getElementById('pvpRematchBtn'), function () { pvpStartPick(1); });
   tappable(document.getElementById('pvpReplayBtn'), function () {
     if (!pvp.orig1 || !pvp.orig1.length) return;
@@ -18575,6 +18652,377 @@ var familyCloud = (function(){
       setTimeout(function () { b.remove(); }, 6000);
     }
   })();
+</script>
+<script>
+window.duel=(()=>{
+ const $=id=>document.getElementById(id)
+ const pane=document.createElement('dialog')
+ pane.id='duel';document.body.append(pane)
+ const banner=document.createElement('div')
+ banner.id='duelNotice';banner.setAttribute('role','status')
+ $('screen-pvp').insertBefore(banner,pvpArena)
+ const end=document.createElement('div')
+ end.id='duelEnd';$('screen-pvp').append(end)
+ const waiting=document.createElement('dialog')
+ waiting.id='duelExit';document.body.append(waiting)
+ let seat=null,state=null,mode='',chosen=[],busy=false,anim=false,epoch=0,timer,pending=null,offline=false
+ const title=()=>state.format==='fair'?'Fair Fight':'Collection Battle'
+ const key=()=> 'aotb.duel.v1.'+playerName
+ const name=()=>familyCloud.identity(loadAll(),playerName)
+ const label=i=>state.names[i]+(state.names[0]===state.names[1]?' (P'+(i+1)+')':'')
+ const outfit=b=>b.hat&&Object.hasOwn(ACCS,b.hat)?accHtml(b.fam,b.star,b.hat):''
+ function node(tag,text,cls,parent=pane){
+   const el=document.createElement(tag);el.className=cls||'';el.textContent=text;parent.append(el);return el
+ }
+ function btn(text,fn,cls='',parent=pane){
+   const b=node('button',text,cls,parent)
+   b.type='button';b.onclick=fn;return b
+ }
+ function art(fam,star=1){return pvpFormSvg(pvpCardFor(fam,star))}
+ function pair(){
+   const row=node('div','','rivals')
+   row.innerHTML='<div>'+art('fire',2)+'</div><b>VS</b><div>'+art('water',2)+'</div>'
+   row.setAttribute('aria-hidden','true')
+ }
+ function screen(id,title,desc){
+   mode=id;pane.replaceChildren()
+   if(!pane.open)pane.showModal()
+   const bar=node('div','','dbar')
+   btn(seat?'Leave':'⬅ Back',back,'tiny',bar)
+   node('span',name(),'dname',bar)
+   if(['menu','online','invite','join','closed'].includes(id))pair()
+   node('h2',title)
+   if(desc)node('p',desc)
+   node('p','','notice').setAttribute('role','status')
+   pane.scrollTop=0
+ }
+ function note(t=''){
+   const n=pane.open?pane.querySelector('.notice'):banner
+   if(n)n.textContent=t
+ }
+ function remember(){try{localStorage.setItem(key(),JSON.stringify(seat))}catch{}}
+ function forget(){try{localStorage.removeItem(key())}catch{}}
+ function reset(){
+   clearTimeout(timer);epoch++;seat=state=pending=null;chosen=[];mode='';busy=anim=offline=false
+   waiting.close();pane.close();end.replaceChildren();banner.textContent=''
+   $('screen-pvp').classList.remove('dueling')
+   pvpArena.querySelectorAll('.coinflip,.pvppop,.proj,.poof-cloud').forEach(el=>el.remove())
+   forget()
+ }
+ function menu(){
+   screen('menu','Battle Mode','How are you playing?')
+   btn('📱 Same device',()=>{reset();pvpStartPick(1)},'paper')
+   btn('🌍 Different devices',online)
+ }
+ function open(){
+   if(!playerName)return
+   try{seat=JSON.parse(localStorage.getItem(key()))}catch{}
+   if(seat?.key&&seat?.code){
+     screen('resume','Back to battle?','You have a battle on this device.')
+     btn('Rejoin battle',()=>{note('Finding your battle…');send()})
+     btn('Leave battle',leave,'paper')
+   }else{seat=null;menu()}
+ }
+ function online(){
+   screen('online','Start a battle','Choose the rules for both players.')
+   let format='fair'
+   const options=node('div','','formats')
+   for(const [id,title,desc] of [['fair','Fair Fight','Borrow any Blobs. Pick one of each star level.'],['collection','Collection Battle','Bring 1 to 3 Blobs you’ve earned.']]){
+     const opt=btn('',()=>{
+       if(busy)return
+       format=id
+       for(const b of options.children)b.setAttribute('aria-pressed',b===opt)
+     },'format',options)
+     opt.setAttribute('aria-pressed',id===format)
+     node('strong',title,'',opt);node('small',desc,'',opt)
+   }
+   btn('Start a battle',()=>enter('create',undefined,format))
+   node('p','Have a code?','divider')
+   btn('Join a battle',join,'paper')
+ }
+ function join(){
+   screen('join','Join a battle','Enter your friend’s six-digit code.')
+   const input=node('input','','digits')
+   input.inputMode='numeric';input.autocomplete='off';input.placeholder='000 000';input.setAttribute('aria-label','Battle code')
+   input.oninput=()=>{input.value=input.value.replace(/\D/g,'').slice(0,6)}
+   const go=btn('Join battle',()=>{
+     if(input.value.length!==6){note('Enter all six numbers.');input.focus();return}
+     enter('join',input.value)
+   })
+   input.onkeydown=e=>{if(e.key==='Enter')go.click()};input.focus()
+ }
+ async function api(body){
+   const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),6500)
+   try{
+    const res=await fetch('https://blob-battles.attackoftheblobs.workers.dev/duel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctrl.signal})
+    if(!res.ok)throw Error()
+    return await res.json()
+   }finally{clearTimeout(timeout)}
+ }
+ let attempt
+ async function enter(op,code,format){
+   if(busy)return
+   const e=epoch
+   if(!window.crypto?.randomUUID){note('Open the game in a current browser using https.');return}
+   if(!attempt||attempt.code!==code)attempt={key:crypto.randomUUID(),code}
+   const body={...attempt,op,format,name:name()}
+   busy=true;note(op==='join'?'Joining…':'Getting your code…')
+   try{
+     const data=await api(body)
+     if(epoch!==e)return
+     if(data.error){note(data.error);return}
+     seat={key:body.key,code:data.code||code};attempt=null;remember()
+     receive(data);poll()
+   }catch{if(epoch===e)note('Can’t connect. Check your internet and try again.')}
+   finally{if(epoch===e)busy=false}
+ }
+ function poll(ms=950){
+   clearTimeout(timer)
+   if(seat&&!anim&&mode!=='resume')timer=setTimeout(()=>send(),document.hidden&&ms?Math.max(ms,8000):ms)
+ }
+ async function send(op='read',params={}){
+   if(!seat||anim)return
+   if(op!=='read'){
+     if(pending)return
+     pending={op,...params,rev:state.rev}
+   }
+   if(busy)return
+   clearTimeout(timer)
+   busy=true
+   const e=epoch,action=pending
+   let data
+   try{data=await api({...seat,...(action||{op:'read'})})}
+   catch{
+     if(epoch!==e)return
+     busy=false;offline=true;note('Reconnecting… Keep this game open.')
+     if(mode==='resume')mode='connecting'
+     poll(1800);return
+   }
+   if(epoch!==e)return
+   busy=false;offline=false
+   if(data.gone||data.phase==='closed'){finish(data.gone?'This battle expired.':'Your friend left the battle.');return}
+   if(action)pending=null
+   if(data.phase){
+     receive(data)
+     // Both players may press Ready or request a replay at the same time.
+     if(action&&!data.error&&((action.op==='ready'&&data.phase==='picking'&&!data.ready[data.i])||
+        (['again','repick'].includes(action.op)&&data.phase==='over'&&!data.votes[data.i]&&data.round===action.round))){
+       pending={...action,rev:data.rev}
+     }
+   }
+   note(data.error||'')
+   if(pending&&state)pending.rev=state.rev
+   poll(pending?0:950)
+ }
+ function pick(){
+   screen('pick',title(),label(1-state.i)+(state.ready[1-state.i]?' is ready!':' is choosing too.'))
+   if(state.format==='fair')return fairPick()
+   const tray=node('div','','tray')
+   const ready=btn('Ready!',()=>{if(chosen.length){send('ready',{team:chosen});ready.disabled=true}},'',tray)
+   const grid=node('div','','deck')
+   pvp.stage=1;pvp.prof1=playerName
+   function refresh(){
+     ready.disabled=!chosen.length||!!pending
+     ready.textContent=chosen.length?'Ready!  ·  '+chosen.length+' / 3':'Pick 1 to 3 Blobs'
+     for(const b of grid.children)b.setAttribute('aria-pressed',chosen.includes(b.blob))
+   }
+   for(const c of document.querySelectorAll('.pvpcard')){
+     const fam=c.dataset.fam,star=+c.dataset.star
+     if(pvpAllowed(fam,star))continue
+     const blob={fam,star,hat:equip[fam]||''}
+     if(chosen.some(b=>b.fam===fam&&b.star===star))chosen[chosen.findIndex(b=>b.fam===fam&&b.star===star)]=blob
+     const b=btn('',()=>{
+       if(pending)return
+       note()
+       if(chosen.includes(blob))chosen=chosen.filter(x=>x!==blob)
+       else if(chosen.length<3)chosen.push(blob)
+       else note('Team full! Tap a chosen Blob to swap it.')
+       refresh()
+     },'dcard',grid)
+     b.blob=blob;b.dataset.fam=fam;b.dataset.star=star
+     b.setAttribute('aria-label',NAMES[fam]+', '+star+' stars')
+     b.innerHTML='<div>'+art(fam,star)+'</div>'+NAMES[fam].replace(' Blob','')+'<br>'+wstars(star)
+   }
+   refresh()
+   node('p','Your friend sees your team when you’re both ready.','hint')
+ }
+ function fairPick(){
+   const stars=[3,2,1],picks=new Map()
+   const tray=node('div','','fairTray')
+   const slots=node('div','','slots',tray)
+   const message=node('div','','pickStep',tray)
+   message.setAttribute('aria-live','polite')
+   const roster=node('div','','roster')
+   const families=Object.keys(WORLD_OF).sort((a,b)=>NAMES[a].localeCompare(NAMES[b],'en'))
+   const worlds=[...new Set(families.map(f=>WORLD_OF[f]))].sort((a,b)=>WCONF[a].name.localeCompare(WCONF[b].name,'en'))
+   let world=''
+   const slot=(star)=>slots.children[3-star]
+   function render(active){
+     slots.replaceChildren()
+     for(const star of stars){
+       const fam=picks.get(star)
+       const b=btn('',()=>{if(!pending)render(star)},'slot',slots)
+       b.setAttribute('aria-label',star+'-star slot'+(fam?' · '+NAMES[fam]:''))
+       b.setAttribute('aria-pressed',active===star)
+       b.innerHTML=wstars(star)+'<div>'+(fam?art(fam,star):'+')+'</div>'
+       if(fam)node('span',NAMES[fam].replace(' Blob',''),'slotName',b)
+     }
+     message.replaceChildren();roster.replaceChildren()
+     pane.scrollTop=0
+     if(!active){
+       btn('Ready!',()=>{
+         if(pending)return
+         const team=stars.map(star=>({fam:picks.get(star),star,hat:equip[picks.get(star)]||''}))
+         send('ready',{team})
+       },'',message)
+       node('p','Tap a Blob above to swap it.','hint',roster)
+       return
+     }
+     message.textContent='Pick your '+active+'-star Blob'
+     if(picks.size===3)btn('Done',()=>render(), 'tiny',message)
+     const filter=node('select','','worldList',roster)
+     filter.setAttribute('aria-label','Choose a world')
+     filter.add(new Option('All '+families.length+' Blobs · All worlds',''))
+     for(const id of worlds)filter.add(new Option(WCONF[id].name,id))
+     filter.value=world
+     const grid=node('div','','fairGrid',roster)
+     filter.onchange=()=>{
+       world=filter.value
+       for(const b of grid.children)b.hidden=!!world&&WORLD_OF[b.dataset.fam]!==world
+       pane.scrollTop=0
+     }
+     for(const fam of families){
+         const b=btn('',()=>{
+           if(pending)return
+           picks.set(active,fam)
+           const next=stars.find(s=>!picks.has(s))
+           render(next)
+           if(next)slot(next).focus({preventScroll:true})
+           else message.querySelector('button').focus({preventScroll:true})
+         },'dcard',grid)
+         b.hidden=!!world&&WORLD_OF[fam]!==world
+         b.dataset.fam=fam;b.dataset.star=active
+         b.setAttribute('aria-label',NAMES[fam]+', '+active+' stars')
+         b.setAttribute('aria-pressed',picks.get(active)===fam)
+         b.innerHTML='<div>'+art(fam,active)+'</div>'+NAMES[fam].replace(' Blob','')
+     }
+   }
+   render(3)
+ }
+ function receive(next){
+   const prev=state
+   if(prev&&prev.rev>=next.rev)return
+   state=next
+   if(state.phase==='waiting'){
+     screen('invite',title(),'Give this code to your friend.')
+     node('div',seat.code.slice(0,3)+' '+seat.code.slice(3),'digits')
+     node('p','Waiting for your friend…','pulse')
+     node('p','Only share with your friend. The code lasts 10 minutes.','hint')
+   }else if(state.phase==='picking'){
+     if(!prev||prev.phase!=='picking')chosen=[]
+     if(state.mine){
+       screen('locked','Team ready!',title()+' · Waiting for '+label(1-state.i)+'…')
+       const row=node('div','','lineup')
+       state.mine.forEach(b=>node('div','','',row).innerHTML=art(b.fam,b.star)+wstars(b.star))
+     }else if(mode==='pick'){
+       pane.querySelector('p').textContent=label(1-state.i)+' is ready!'
+     }else pick()
+   }else{
+     pane.close()
+     if(prev?.phase==='fight'&&next.round===prev.round&&next.rev===prev.rev+1&&next.last)animate(next.last)
+     else arenaView(!next.last&&next.phase==='fight'&&prev?.round!==next.round)
+   }
+ }
+ function arenaView(flip=false){
+   const s=state
+   pvp.p1=s.teams[0];pvp.p2=s.teams[1];pvp.turn=s.turn+1;pvp.sel=null;pvp.over=s.phase==='over';pvp.busy=false
+   if(mode!=='arena'){
+     mode='arena';$('screen-pvp').classList.add('dueling')
+     $('pvpEndRow').hidden=true;pvpCoachOpen=false;$('pvpCoachBtn').textContent='🧠 Coach';showPvpPoster()
+     goTo('screen-pvp')
+   }
+   $('pvpTitle').textContent='Battle '+s.round
+   for(const i of [0,1])$('p'+(i+1)+'NameTag').textContent=(i?'🟦 ':'🟥 ')+label(i)+(s.i===i?' · You':'')
+   pvpRender()
+   pvpArena.querySelectorAll('.pvpblob').forEach(b=>{
+     b.setAttribute('role','button');b.tabIndex=0
+     const blob=s.teams[b.dataset.player-1][b.dataset.idx]
+     b.setAttribute('aria-label',label(b.dataset.player-1)+' · '+NAMES[blob.fam]+' · '+blob.star+' stars')
+     b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click()}}
+   })
+   end.replaceChildren()
+   if(pvp.over){
+     pvpSetMsg('🏆 '+label(s.winner)+' wins!')
+     const other=s.votes[1-s.i]
+     if(s.votes[s.i])node('span','Waiting for '+label(1-s.i)+'…','',end)
+     else{
+       if(other)node('span',label(1-s.i)+(other==='repick'?' wants new teams!':' wants a rematch!'),'',end)
+       if(other!=='repick')btn('Rematch',()=>send('again',{round:s.round}),'',end)
+       btn('New teams',()=>send('repick',{round:s.round}),'paper',end)
+     }
+   }else if(flip){
+     anim=true;const e=epoch
+     pvpSetMsg('🪙 Who goes first?')
+     pvpCoinFlip(()=>{if(epoch===e){anim=false;promptTurn();poll(0)}})
+   }else promptTurn()
+ }
+ function promptTurn(){
+   pvpSetMsg(state.turn===state.i?'Your turn! Tap your Blob.':label(state.turn)+'’s turn…')
+   pvpArena.dataset.mine=state.turn===state.i?state.i+1:0
+ }
+ function tap(e){
+   if(anim||pending||offline||state.phase!=='fight'||state.turn!==state.i)return
+   const el=e.target.closest('.pvpblob')
+   if(!el)return
+   const p=el.dataset.player-1,i=+el.dataset.idx
+   if(!state.teams[p][i].alive)return
+   if(p===state.i){
+     pvp.sel?.el.classList.remove('selected');pvp.sel={i,el};el.classList.add('selected')
+     pvpSetMsg('Now tap a rival Blob!')
+   }else if(pvp.sel)send('attack',{a:pvp.sel.i,d:i})
+ }
+ function animate({i,a,d,hit}){
+   const e=epoch,att=(i?pvp.p2:pvp.p1)[a],def=(i?pvp.p1:pvp.p2)[d]
+   const from=pvpBlobEl(i+1,a),to=pvpBlobEl(2-i,d)
+   anim=true;pvp.sel?.el.classList.remove('selected');pvp.sel=null
+   pvpSetMsg(label(i)+' attacks!');playSound(att.fam)
+   pvpPop('🎲 '+PVP_LABEL[att.star-def.star],'',800)
+   const done=()=>{if(e===epoch){anim=false;arenaView();poll(0)}}
+   shootIn(pvpArena,from,to,PROJ[att.fam],!hit,()=>{
+     if(epoch!==e)return
+     pvpPop(hit?'💥 HIT!':'💨 MISS!',hit?'hit':'miss',1250)
+     if(hit)pvpHit(att,def,to,done);else setTimeout(done,600)
+   })
+ }
+ function finish(msg){
+   reset();goTo('screen-hub');screen('closed','Battle ended',msg)
+   btn('Play again',online);btn('Done',reset,'paper')
+ }
+ function leave(){
+   if(seat)api({...seat,op:'leave'}).catch(()=>{})
+   reset();goTo('screen-hub')
+ }
+ function back(){
+   if(!mode)return false
+   if(waiting.open){waiting.close();return true}
+   if(seat){
+     waiting.replaceChildren();node('h2','Leave this battle?','',waiting)
+     node('p','This ends the battle for both of you.','',waiting)
+     btn('Keep playing',()=>waiting.close(),'',waiting);btn('Leave battle',leave,'paper',waiting)
+     waiting.showModal()
+   }else{
+     epoch++;busy=false
+     if(mode==='join')online()
+     else if(mode==='online')menu()
+     else reset()
+   }
+   return true
+ }
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&seat&&!busy)poll(0)})
+ pane.oncancel=e=>{e.preventDefault();back()}
+ return {open,back,tap,label,outfit,reset,active:()=>!!mode,playing:()=>mode==='arena'}
+})()
+
 </script>
 <!-- Statcounter (invisible) — Rachel's account, project "William's Attack of the Blobs".
      Visits arriving via attackoftheblobs.com land with ?src=aotb (set in the Porkbun
