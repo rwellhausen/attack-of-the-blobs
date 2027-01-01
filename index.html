@@ -499,6 +499,27 @@
 #familyDialog #familyUnlink{background:#fff}
 .familyBtn{font-size:16px;max-width:95%;margin:0 auto 12px}
 .familyBtn[hidden]{display:none}
+#familyBadge svg{width:86px;display:block;margin:auto}
+#familyName{font-size:22px;overflow-wrap:anywhere}
+#familyDialog details{margin:14px 0 6px}
+#familyDialog summary{padding:10px;cursor:pointer;font-weight:700}
+#familyDialog #familyLocalOnly,#familyDialog #familyInstead{background:transparent;box-shadow:none;border:0;margin:0}
+#familyDialog #familyPlay,#familyDialog #familyCreate{background:#ffda78}
+#familyDialog button:active{transform:translateY(2px)}
+#whoInfo{max-width:430px;margin:6px auto 18px}
+#whoCards{gap:12px;max-width:620px;margin-bottom:18px}
+#whoCards:empty{display:none}
+#whoCards .whocard{width:min(190px,calc(50% - 7px));padding:10px 4px;font-size:19px;overflow-wrap:anywhere}
+#whoCards .whocard>svg{max-height:112px;width:100%}
+#whoCards small{display:block;font-size:13px;line-height:1.3}
+#whoCards strong{display:inline-block;background:#a8ebd6;color:#271e40;padding:1px 10px;border-radius:20px;margin-top:6px;font-size:14px}
+#screen-who.familyStart .addcard,#screen-who.familyStart #portPanel{display:none}
+#screen-who.familyStart .whocard{background:#ffebbc}
+#screen-who.familyStart .whocard:has(strong){background:#e1f8ed}
+#screen-who .quietlink{min-height:44px}
+#screen-who #familyJoin{margin-bottom:0}
+#familySkip{margin-top:5px}
+#familyDialog #familyError{color:#9d1938}
 </style></head>
 <body>
 <dialog id="familyDialog" aria-label="Cloud saves">
@@ -518,6 +539,7 @@
     <p style="margin:0"><button id="shareBtn" class="back" style="position:static;font-size:0.95rem">📤 Send attackoftheblobs.com to a friend</button></p>
   </div>
   <p style="text-align:center;margin:60px 0 10px"><button id="playBtn" class="bigplay">▶ PLAY!</button></p>
+  <div style="text-align:center"><button class="quietlink" id="watchIntro" hidden>🎬 Watch the story</button></div>
   <p class="pophint">🫧 psst… the blobs are poppable — tap one!</p>
   
   <div class="authorrow" style="margin-top:70px;opacity:0.9"><div class="inventor"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 600" >
@@ -567,21 +589,23 @@
   <path d="M 205 295 q 55 52 110 0 q -12 40 -55 40 q -43 0 -55 -40 Z" fill="#ffffff" class="outline mid"/>
 
 </svg></div><p class="inventor-caption">William <span>the inventor of every blob</span></p></div>
-    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 14:09</p>
+    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 14:17</p>
     <p class="note" style="font-size:0.95rem;opacity:0.65;margin-top:4px">© 2026 William · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-NC 4.0</a></p>
 </div>
 
 <div id="screen-who" class="screen" hidden>
-  <h2 class="world">👤 Who's playing?</h2>
+  <h2 class="world" id="whoTitle">Who’s playing?</h2>
+  <p class="note" id="whoInfo">Pick your player to start.</p>
   <div id="whoCards" class="whocards"></div>
-<p class="note">Your game saves itself on this device.</p>
-<div style="text-align:center"><button class="familyBtn" id="familyJoin" hidden>Link this device</button></div>
+  <div style="text-align:center"><button class="familyBtn" id="familyJoin" hidden>Link this device</button></div>
+  <div style="text-align:center"><button class="quietlink" id="familySkip" hidden>Just play here</button></div>
   <p style="text-align:center;margin:10px 0"><button id="manageBtn" class="quietlink">✏️ Edit players</button></p>
   <div id="nameEntry" hidden style="text-align:center;margin-top:14px">
     <p class="note" style="font-weight:bold">Type your name to start a brand-new game:</p>
     <input id="nameInput" maxlength="20" placeholder="Type your name!" style="font:inherit;font-weight:bold;text-align:center;border:4px solid #2b2340;border-radius:14px;padding:6px 12px;width:230px;background:#fffdf5;font-size:0.95rem">
     <button id="nameBtn" class="back" style="position:static">✅ That's me!</button>
   </div>
+  <div style="text-align:center"><button class="quietlink" id="oldCopy">Import a one-time copy</button></div>
   <div id="portPanel" hidden style="margin-top:14px">
     <p class="note" style="font-weight:bold">📱 Bring your game from another device — 3 steps:</p>
     <p class="note">1️⃣ On your OLD device: tap PLAY, then your name, then "💾 Copy my game" → "📱 Show my QR code".</p>
@@ -16689,9 +16713,11 @@ function landscape(stage,w){
     }
     emailFallback();
   });
+  document.getElementById('watchIntro').onclick=function(){playIntro(function(){goTo('screen-who')})};
   tappable(document.getElementById('playBtn'), function () {
     refreshProfile();
-    playIntro(function () { goTo('screen-who'); });
+    if(Object.keys(loadAll()?.profiles||{}).length)goTo('screen-who');
+    else playIntro(function () { goTo('screen-who'); });
   });
   tappable(document.getElementById('switchBtn'), function () { refreshProfile(); goTo('screen-who'); });
   tappable(document.getElementById('rulesBtn'), function () { goTo('screen-rules'); });
@@ -17543,12 +17569,20 @@ function landscape(stage,w){
     var port = document.getElementById('portPanel');
     var all = loadAll() || { profiles: {} };
     var names = Object.keys(all.profiles);
+    document.getElementById('watchIntro').hidden=!names.length;
     cards.innerHTML = '';
     names.forEach(function (nm) {
       var c = document.createElement('button');
       c.className = 'whocard';
       c.innerHTML = avatarSvg(nm); c.append(document.createTextNode(nm));
-      if (all.cloud && all.cloud[nm] && !manageMode) c.append(' · Cloud');
+      if (!manageMode && familyCloud) {
+        const stats=document.createElement('small')
+        stats.textContent=familyCloud.summary(all.profiles[nm]).split(' · ').slice(0,2).join(' · ')
+        c.append(stats)
+        if(all.cloud && all.cloud[nm]){
+         const mark=document.createElement('strong');mark.textContent='Linked';c.append(mark)
+        }
+      }
       if (manageMode && all.cloud && all.cloud[nm]) {
         c.append(' · Disconnect in Cloud saves to edit');
       } else if (manageMode) {
@@ -17588,6 +17622,7 @@ function landscape(stage,w){
           if (nm !== playerName) switchProfile(nm);
           document.getElementById('hubGreeting').textContent = 'Hi, ' + nm + '! What are we doing today?';
           goTo('screen-hub');
+          if(familyCloud)familyCloud.selected(nm);
         });
       }
       cards.appendChild(c);
@@ -17596,14 +17631,11 @@ function landscape(stage,w){
     add.className = 'whocard addcard';
     add.innerHTML = '<div style="font-size:2.6rem;line-height:1.4">➕</div>New player';
     add.addEventListener('click', function () { entry.hidden = false; port.hidden = true; document.getElementById('nameInput').focus(); });
-    cards.appendChild(add);
-    var bring = document.createElement('button');
-    bring.className = 'whocard addcard';
-    bring.innerHTML = '<div style="font-size:2.6rem;line-height:1.4">📱</div>Move my game here';
-    bring.addEventListener('click', function () { port.hidden = false; entry.hidden = true; });
-    cards.appendChild(bring);
+    if(names.length&&!manageMode)cards.appendChild(add);
+    document.getElementById('oldCopy').onclick=function(){port.hidden=!port.hidden;entry.hidden=!port.hidden;if(!port.hidden)port.scrollIntoView({block:'nearest'})};
     entry.hidden = names.length > 0;
     port.hidden = true;
+    if(familyCloud)familyCloud.picker(names);
     document.getElementById('hubGreeting').textContent = playerName ? 'Hi, ' + playerName + '! What are we doing today?' : 'Hi!';
   }
   tappable(document.getElementById('manageBtn'), function () {
@@ -17977,6 +18009,8 @@ function landscape(stage,w){
 var familyCloud = (function(){
  const endpoint='https://blob-family-saves.attackoftheblobs.workers.dev/v1'
  const $=id=>document.getElementById(id), dialog=$('familyDialog'), box=$('familyBody')
+ // Only the private setup link enables one-tap enrollment. Never put the code in a share button or profile.
+ let setupKey='',setupOpen=false
  const states=new Map(), jobs=new Map(), timers=new Map()
  const own=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)
  const link=(all,n)=>own(all?.cloud,n)?all.cloud[n]:null
@@ -18061,7 +18095,7 @@ var familyCloud = (function(){
    const all=loadAll()
    if(id==='screen-hub'){
     const n=playerName
-    $('familyHub').textContent='Cloud saves'
+    $('familyHub').textContent='Play on another device'
     if(link(all,n)){status(n,states.get(n)||'Checking…');tick(n,0)}
    }
    if(id==='screen-who')for(const n of Object.keys(all?.cloud||{}))tick(n,0)
@@ -18160,38 +18194,47 @@ var familyCloud = (function(){
     if(!/^[A-HJ-NP-Z2-9]{20}$/.test(code))throw Error('Tip: Enter all 20 letters and numbers.')
     return code}
  }
- function join(){
-   start('Link this device')
-   para('Use your recovery code, or pick your player on the other device. Open Cloud saves and tap Link another device.')
-   const get=input('One-time link code')
+ function join(scannedCode=''){
+   start(scannedCode?'Bring my game here':'Already playing elsewhere?')
+   if(scannedCode)para('Check which game this link belongs to. Nothing here will be replaced.')
+   else para('On your other device, pick your name and tap Cloud saves → Link another device. Enter that code here.')
+   const get=scannedCode?()=>scannedCode:input('Link or recovery code')
    action('Find my game',async step=>{
     const code=get(),token=random()
     const row=await api(token,'claim',{ticket:await digest('ticket'+code)})
     const key=await unseal(await digest('wrap'+code),row.bundle,'invite')
     const latestRow=await api(token,'read'),s=await readSnapshot({key},latestRow)
     if(step!==view)return
-    start('Add '+s.name+'?')
+    const existing=Object.entries(loadAll()?.cloud||{}).find(([,l])=>l.key===key)
+    if(existing){start('Already linked!');para('Pick '+existing[0]+' to play here.');return}
+    start('Play as '+s.name+'?')
     para('Cloud game · '+summary(s))
     const prior=loadAll()?.profiles?.[s.name]
     if(prior)para('Already here · '+summary(prior)+'. Both will stay. The linked copy gets a number.')
     else para('Other players on this device stay as they are.')
-    action('Add linked player',()=>{
+    action('Link and play',()=>{
      const all=loadAll()||{profiles:{}}
      if(Object.values(all.cloud||{}).some(l=>l.key===key))throw Error('Tip: This player is already linked on this device.')
      const n=addCopy(all,s,s.name)
      all.cloud||={};all.cloud[n]={key,token,rev:latestRow.rev,base:checkpoint(s),initial:copy(s)}
-     all.current=n;persist(all);playerName=n;activate(n,all.profiles[n]);dialog.close();goTo('screen-hub')
+     all.current=n;persist(all);setupOpen=false;playerName=n;activate(n,all.profiles[n]);dialog.close();goTo('screen-hub')
     },'familyAdd')
    },'familyFind')
  }
  function create(n){
-   start('Cloud saves for '+n)
+   start('Use this game?')
    const all=loadAll(),s=all?.profiles?.[n]
    if(!s){para('Choose a player first.');return}
+   const badge=node('div','','familyBadge')
+   badge.innerHTML=avatarSvg(n)
+   node('strong',n,'familyName')
    para(summary(s))
-   para('Start once, on the device with your favorite save. A backup stays here. Already set up? Use Link this device on the player screen instead.')
-   para('Ask a grown-up for Aunt Rachel’s setup code. Anyone using this browser can play or link this player.')
-   const get=input('Family setup code');$('familyInput').type='password';$('familyInput').autocomplete='new-password'
+   para('Your progress will save here and online. Only link devices you trust.')
+   let get=()=>setupKey
+   if(!setupKey){
+    para('Open Aunt Rachel’s private setup link on the device with your favorite game, or enter her setup code.')
+    get=input('Family setup code');$('familyInput').type='password';$('familyInput').autocomplete='new-password'
+   }
    action('Turn on cloud saves',async step=>{
     const family=get(),token=random(),key=random()
     if(link(loadAll(),n)||playerName!==n||saveBroken)throw Error('Tip: Reopen your player first.')
@@ -18203,8 +18246,11 @@ var familyCloud = (function(){
     if(s.v!==2)a.profiles[n]=copy(snap)
     a.cloud||={};a.cloud[n]={key,token,rev:1,base:checkpoint(snap),initial:snap}
     persist(a);status(n,'Saved');changed(n,a)
-    if(view===step)manage(n)
+    refreshProfile()
+    if(view===step)manage(n,true)
    },'familyCreate')
+   action('I set this up on another device',()=>join(),'familyInstead')
+   action('Just play here',()=>dialog.close(),'familyLocalOnly')
  }
  async function issue(n,l,step,recovery=false){
    await sync(n)
@@ -18224,10 +18270,18 @@ var familyCloud = (function(){
      el.firstChild.style.cssText='display:block;width:min(210px,100%);height:auto;margin:auto'
     }catch{}
    }
-   para((recovery?'To recover, open the game. ':'No camera? ')+'Tap Play, then Link this device and enter this code.')
-   node('strong',code.match(/.{5}/g).join('-'),'familyCode')
+   if(!recovery){
+    const url=SITE_URL+'#link='+code
+    if(navigator.share)action('Send a private link',async()=>{try{await navigator.share({title:'Link my Blob game',url})}catch(e){if(e.name!=='AbortError')throw e}},'familyShare')
+    if(navigator.clipboard?.writeText)action('Copy private link',async()=>{await navigator.clipboard.writeText(url);$('familyCopy').textContent='Copied! Open on your other device.'},'familyCopy')
+    para('One use · 10 minutes. Only send to your own device.')
+   }
+   const fold=node('details','');fold.open=recovery
+   const label=node('summary',recovery?'Your recovery code':'Use a code instead');fold.append(label)
+   fold.append(para('On the other device tap Play → Link this device. Enter this code.'))
+   fold.append(node('strong',code.match(/.{5}/g).join('-'),'familyCode'))
    if(recovery)para('Save this privately with a grown-up. Works once through '+new Date(issued.expires).toLocaleDateString()+'. A new recovery code here or revoking this device cancels it.')
-   else para('One use · 10 minutes. Only share with someone who should play as '+n+'.')
+
    action('Back',()=>manage(n))
  }
  function recovered(n,s){
@@ -18254,17 +18308,22 @@ var familyCloud = (function(){
    para('This device · '+summary(cur.s));action('Continue this device’s game',()=>pick(true),'familyLocal')
    para('Cloud · '+summary(remote));action('Continue the cloud game',()=>pick(false),'familyRemote')
  }
- function manage(n){
+ function manage(n,first=false){
    const a=loadAll(),l=link(a,n)
    if(!l){create(n);return}
-   start(n+' · Cloud saves')
+   start(first?'You’re all set!':n+' · Cloud saves')
+   if(first)para('Next time, just pick '+n+'. Your game saves automatically.')
+   if(first)action('Play now',()=>dialog.close(),'familyPlay')
    node('p',states.get(n)||'Checking…','familyStatus').setAttribute('role','status')
    if(l.conflict)action('Compare both games',step=>resolve(n,l,step),'familyCompare')
    else{
     action('Link another device',step=>issue(n,l,step),'familyIssue')
-    action('Sync now',async step=>{await sync(n);if(step===view)manage(n)},'familySync')
+
    }
-   para('Wait for “Saved” before switching devices. Finish the battle first.')
+   para('Finish the battle and wait for “Saved” before switching devices.')
+   const tools=node('details','','familyTools')
+   tools.append(node('summary','Backups & settings'))
+   action('Sync now',async step=>{await sync(n);if(step===view)manage(n)},'familySync')
    action('Backups',async step=>{
     start('Open a backup')
     para('Each backup opens as a separate local player. Your current game stays as it is.')
@@ -18310,11 +18369,12 @@ var familyCloud = (function(){
      delete fresh.cloud[n];persist(fresh);refreshProfile();screen(current());dialog.close()
     },'familyDisconnect')
    },'familyUnlink')
+   while(tools.nextElementSibling)tools.append(tools.nextElementSibling)
  }
  $('familyClose').onclick=()=>dialog.close()
  dialog.onclose=()=>{view++;box.replaceChildren()}
  $('familyJoin').hidden=$('familyHub').hidden=!supported
- $('familyJoin').onclick=join
+ $('familyJoin').onclick=()=>join()
  $('familyHub').onclick=()=>manage(playerName)
  function resume(){
   if(!supported||document.hidden)return
@@ -18322,16 +18382,41 @@ var familyCloud = (function(){
   for(const n of Object.keys(a?.cloud||{}))if(n===playerName||a.cloud[n].pending||checkpoint(a.profiles[n])!==a.cloud[n].base)sync(n)
  }
  if(supported){
-  const scanned=location.hash.match(/^#link=([A-HJ-NP-Z2-9]{20})$/)
-  if(scanned){
+  function invitation(){
+   const m=location.hash.match(/^#(link|family)=([A-HJ-NP-Z2-9]{20})$/)
+   if(!m)return
    history.replaceState(null,'',location.pathname)
-   setTimeout(()=>{goTo('screen-who');join();$('familyInput').value=scanned[1]},0)
+   setTimeout(()=>{
+    if(!safe()||dialog.open)return
+    if(m[1]==='family')setupKey=m[2]
+    setupOpen=m[1]==='family'
+    manageMode=false;refreshProfile();goTo('screen-who')
+    if(!setupOpen)join(m[2])
+   },0)
   }
+  invitation()
+  window.addEventListener('hashchange',invitation)
   window.addEventListener('online',resume);window.addEventListener('focus',resume)
   document.addEventListener('visibilitychange',resume);setInterval(resume,60000)
   setTimeout(resume,0)
  }
- return {remember,blocked,changed,screen,link,sync}
+ function picker(names){
+  const special=setupOpen&&supported
+  $('screen-who').classList.toggle('familyStart',special)
+  $('whoTitle').textContent=special?(names.length?'Which game is yours?':'Where’s your game?'):'Who’s playing?'
+  $('whoInfo').textContent=special?(names.length?'Pick the game you want to play on all your devices.':'No players here yet. Open Aunt Rachel’s link in the browser where you usually play.'):(names.length?'Pick your player to start.':'First time here? Choose a name.')
+  $('familyJoin').textContent=special?'I already set up cloud saves':'Link this device'
+  $('familySkip').hidden=!special
+  $('manageBtn').hidden=special||!names.length
+  $('oldCopy').hidden=special||manageMode
+  if(special)$('nameEntry').hidden=true
+ }
+ $('familySkip').onclick=()=>{setupOpen=false;refreshProfile()}
+ function selected(n){
+   if(!setupOpen)return
+   setupOpen=false;refreshProfile();manage(n)
+ }
+ return {remember,blocked,changed,screen,link,sync,picker,selected,summary}
 })()
 ;
 // END FAMILY SYNC
