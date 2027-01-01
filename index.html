@@ -75,8 +75,17 @@
   .pick p { text-align:center; font-weight:bold; margin:4px 0 6px; font-size:0.95rem; overflow-wrap:break-word; -webkit-hyphens:auto; hyphens:auto; }
   .pick.owned { background:var(--owned-light) !important; border-color:var(--owned); opacity:1; }
   .pick.owned .match { color:#2e6d38; font-weight:bold; }
-  .rules { max-width:640px; margin:0 auto; display:flex; flex-direction:column; gap:10px; }
-  .rules p { background:var(--card); border:3px solid #2b2340; border-radius:14px; padding:6px 12px; margin:0; font-size:0.95rem; line-height:1.5; }
+  .rules { max-width:640px; margin:0 auto; display:flex; flex-direction:column; gap:10px; text-align:left; padding-bottom:30px; font-size:clamp(17px,3vw,20px); line-height:1.4; }
+  .rules details,.firstFight { background:var(--card);border:3px solid var(--ink);border-radius:16px;overflow:hidden }
+  .rules summary,.firstFight h3 { margin:0;padding:12px 14px;font-size:1.05em;font-weight:bold;line-height:1.25;cursor:pointer }
+  .rules details[open] summary,.firstFight h3 { background:#b7efde;border-bottom:2px solid var(--ink) }
+  .firstFight h3 { cursor:auto }
+  .rules ol { margin:12px 15px 12px 40px;padding:0 }
+  .rules li+li { margin-top:8px }
+  .rules li::marker { font-weight:bold;color:#583b87 }
+  .rules p { margin:12px 14px }
+  .firstFight p { border-top:2px dashed #c8bda4;padding-top:10px }
+  .rules summary:focus-visible { outline:3px solid #654596;outline-offset:-5px }
   .shoptabs { display:flex; gap:12px; justify-content:safe center; margin:0 0 8px; flex-wrap:nowrap; overflow-x:auto; padding:0 10px 4px; }
   .shopsticky { position:sticky; top:4px; z-index:6; background:var(--paper); max-width:760px; margin:0 auto 10px; padding:6px 8px 4px; box-shadow:0 6px 8px -6px rgba(43,35,64,0.25); border-radius:14px; }
     .shoptab { background:var(--card); white-space:nowrap; }
@@ -758,7 +767,7 @@ body .blobSymbol:is([aria-label="strength"],[aria-label="listen"],[aria-label="d
   <path d="M 205 295 q 55 52 110 0 q -12 40 -55 40 q -43 0 -55 -40 Z" fill="#ffffff" class="outline mid"/>
 
 </svg></div><p class="inventor-caption">William <span>the inventor of every blob</span></p></div>
-    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 16:45</p>
+    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 16:49</p>
     <p class="note" style="font-size:0.95rem;opacity:0.65;margin-top:4px">© 2026 William · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-NC 4.0</a></p>
 </div>
 
@@ -11601,18 +11610,46 @@ body .blobSymbol:is([aria-label="strength"],[aria-label="listen"],[aria-label="d
 <div id="screen-rules" class="screen" hidden>
 <h2 class="world">📜 How to Play</h2>
 <div class="rules">
-  <p><b>🎯 The adventure:</b> every world has 50 levels and a mighty BOSS at the end. Beat the boss, unlock the next world — all the way to the FINAL bosses! 🌍👑</p>
-  <p><b>🚩 Starting out:</b> tap 🌍 Worlds, open your world, and tap the next level. Your first time? Tap level 1 and pick your first blob — the picking screen shows who each blob beats. There is no wrong pick! You will end up adding every blob.</p>
-  <p><b>⚔️ Battles take turns:</b> on your turn, tap YOUR blob, then tap the enemy you want to attack. Then the enemy team strikes back. Last team standing wins!</p>
-  <p><b>🔄 Who beats who:</b> a strong hit makes the enemy go POOF 💨 — a weak hit does nothing! Same family? More stars → beats fewer stars. Stuck? Tap the 🧠 <b>Coach</b> button in battle, or check the arrow charts in the 📖 Blobdex.</p>
-  <p><b>🟢 Coins:</b> you get the most coins the first time you beat a level — and you can keep earning by replaying old levels! Each world pays its own kind of coins.</p>
-    <p><b>🏪 Buy teammates:</b> soon the enemies come in TEAMS, so you need teammates too! New blobs are for sale at the Shop and join your team right away.</p>
-  <p><b>⭐ Evolving:</b> beat level 15 and your blobs grow to two-star ⭐⭐. Beat level 40 → THREE-star ⭐⭐⭐! (In a hurry? The Shop sells evolutions too.) Big blobs are tough — hits shrink them before they poof.</p>
-  <p><b>👑 The boss:</b> level 50! The boss has four colored sections — each one falls ONLY to its matching blob, and takes three hits. Bring all four blobs or you cannot win!</p>
-  <p><b>😎 Accessories:</b> buy them at the Shop, then tap the ➕ Add accessories! buttons in the Blobdex to put them on your blobs. They wear them into battle!</p>
-  <p><b>⚔️ 2-Player:</b> tap ⚔️ 2-Player to battle a friend on one screen. You can only use blobs you’ve EARNED — more stars means a better chance to hit! The 🧠 Coach shows the chances.</p>
-  <p><b>👥 Players:</b> every name on the home page is a whole separate game — own coins, own blobs, own levels! Tap a name to switch players, or type a new name to add someone. (Each device keeps its own players.)</p>
-  <p><b>📱 Moving devices:</b> Pick your cloud player and tap Show QR code. Scan it with the other device’s camera, then tap Play here. A one-time backup is a separate copy.</p>
+  <div class="firstFight">
+    <h3>Your first battle</h3>
+    <ol>
+      <li>Tap <b>Worlds</b>, then <b>Grassy Plains</b>. Pick <b>level 1</b> and choose a starter Blob.</li>
+      <li>Tap <b>your Blob</b>. Look for the checkmark. Then tap <b>an enemy</b> to attack.</li>
+      <li>Wait for the enemy’s turn. Keep going until one team wins. If you lose, tap <b>Battle again</b>.</li>
+    </ol>
+    <p>Try <b>Water against Fire</b>. Water wins that matchup even when Fire has more stars. Tap <b>Coach</b> to check other matchups.</p>
+  </div>
+  <details><summary>How do I beat an enemy?</summary>
+    <p>In <b>Worlds</b>, check the arrows in the <b>Blobdex</b>. An arrow from your Blob to the enemy means you can hit it. If neither has an arrow to the other, the Blob with more stars can hit. Tied stars? Neither can hit the other.</p>
+    <p>A hit takes away one star. A one-star Blob goes <b>POOF!</b> If neither team can make a hit, watch the battle message for what happens next.</p>
+    <p>See a lightning bolt over an enemy? Hit that enemy to stop a second attack.</p>
+  </details>
+  <details><summary>How do I grow my team?</summary>
+    <p>Win levels to earn coins. Each world has its own coins. The first win pays the most, and you can replay levels for more.</p>
+    <p>In the <b>Shop</b>, pick your world and buy teammates. They join your team right away. Tap the coin badge after a win to visit the Shop.</p>
+    <p>Beat level <b>15</b> to reach two stars and <b>40</b> to reach three in that world. You can also buy evolutions. Armor protects a three-star Blob from one hit.</p>
+    <p>To dress up a Blob, buy an accessory and tap the <b>+</b> by its picture in the <b>Blobdex</b>.</p>
+  </details>
+  <details><summary>How do I beat the level 50 boss?</summary>
+    <p>Bring all four Blobs from that world. Tap one of yours, then tap its matching section on the boss. Each section takes three hits. Clear all four sections to win!</p>
+  </details>
+  <details><summary>Play a friend on one device</summary>
+    <p>Tap <b>2-Player</b>, then <b>Same device</b>. Take turns picking teams from the Blobs you’ve earned. Tap <b>Ready!</b> after each team.</p>
+    <p>In 2-Player battles, any Blob can attack any rival. More stars give you a better chance to hit. Tap <b>Coach</b> to see the odds.</p>
+  </details>
+  <details><summary>Play a friend on two devices</summary>
+    <p>Both players open the game, choose their own name and tap <b>2-Player</b>, then <b>Different devices</b>.</p>
+    <p><b>Hosting?</b> Pick a mode and tap <b>Start a battle</b>. Tell your friend the three-digit code. They have 10 minutes to join.</p>
+    <p><b>Joining?</b> Tap <b>Join a battle</b>, type the three digits and tap <b>Join battle</b>.</p>
+    <p><b>Fair Fight</b> lets you borrow any Blobs. Choose one of each star level. In <b>Collection Battle</b>, bring one to three Blobs you’ve earned.</p>
+    <p>Both players tap <b>Ready!</b> after choosing. The coin flip decides who goes first. On your turn, tap your Blob and then your target.</p>
+    <p>Lost your connection? Return with the same player and browser. Tap <b>2-Player</b>, then <b>Rejoin battle</b>.</p>
+  </details>
+  <details><summary>Save or switch devices</summary>
+    <p>Each name has its own team, coins and levels. Pick your name to keep playing. Add a new name for another player.</p>
+    <p>For a cloud player, tap <b>Show QR code</b>. Scan it with the new device and tap <b>Play here</b>. Only share the code with someone you trust to use your player.</p>
+    <p>A <b>One-time backup</b> makes a separate copy. Progress on one copy won’t update the other.</p>
+  </details>
 </div>
 </div>
 
