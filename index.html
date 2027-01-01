@@ -380,6 +380,84 @@
   h1, h2, h3, button, .battlebar { font-weight: 800; }
   h1, .byline, .pophint, .inventor-caption, .testerpill { text-shadow: 0 0 6px #f7f1e3, 0 0 12px #f7f1e3, 0 2px 14px #f7f1e3; }
 </style>
+<style>
+:is(#introScene,#kingScene,#throneScene,#outroScene,#transformScene) :is(.icaption,.ocaption){
+ top:4%;width:max-content;max-width:93%;color:#29203e;background:#fff9e9;border:3px solid #29203e;font-size:clamp(15px,min(3.25vw,4.4vh),25px);line-height:1.25;padding:.46em .9em;text-wrap:balance;z-index:5;box-sizing:border-box
+}
+:is(#introScene,#kingScene,#throneScene,#outroScene,#transformScene) .iskip{font-size:clamp(12px,2.3vh,16px);padding:4px 8px;right:2%;bottom:2%;z-index:6;border-width:2px}
+#outroScene .ocaption:not(#ocap){bottom:2%!important;font-size:clamp(13px,3.6vh,20px)}
+#outroScene:has(.ocaption:not(#ocap)) .iskip{display:none}
+#outroScene.victory{background-image:radial-gradient(ellipse at 69% 45%,#fff5c957,transparent 50%),linear-gradient(0deg,#26174a45,transparent 70%)}
+.victory:before{content:"";position:absolute;inset:72% -10% -30%;border-radius:55% 55% 0 0;background:var(--ground);opacity:.64}
+#outroScene.victory .omomo{animation:freeHop 4.7s both;width:min(30vw,44vh);bottom:27%;left:60%}
+#outroScene.victory .love{position:absolute;width:30%!important;top:-6%;left:35%;animation:heartLift 3s both}
+#outroScene.victory .oblob{width:min(15%,25vh);bottom:14%;animation-duration:.62s}
+#outroScene.victory .ohooray{bottom:41%;font-size:min(5vw,7vh)}
+#outroScene.victory :is(.otiny,.odropper,.oriser,.owalker,.oguard){max-width:46vh}
+#outroScene.victory.thump :is(.oblob,.ohooray){opacity:0;transition:opacity .6s}
+#outroScene.victory.thump :is(.odropper,.oriser,.owalker,.oguard):not([style*="30%"]){margin-bottom:9vh}
+#outroScene.darken .oparade{display:none}
+#outroScene.darken.thump .odropper{margin-bottom:0;bottom:43%!important}
+#outroScene.darken .owalker{filter:drop-shadow(0 0 16px #bc8aff);animation:unmask 3s both;bottom:13%!important;right:7%!important;max-width:38vh}
+#outroScene.darken .owalker:before{content:"";position:absolute;inset:-60% -20% -10%;background:linear-gradient(#b490ff08,#ad79fe68);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);z-index:-1}
+#outroScene.darken.thump .owalker{opacity:1;bottom:7%!important;right:36%!important;max-width:28vh;margin-bottom:0!important}
+@keyframes unmask{0%{transform:translateX(50vw);filter:brightness(0)}45%{transform:translateX(0);filter:brightness(.1)}100%{transform:translateX(0);filter:drop-shadow(0 0 14px #cfacff)}}
+@keyframes freeHop{0%,35%,63%{transform:translateY(0)}20%,50%{transform:translateY(-9%)}100%{transform:translateX(60vw) rotate(10deg)}}
+@keyframes heartLift{0%{transform:scale(0)}25%{transform:scale(1.15)}80%{opacity:1}100%{transform:translateY(-68%);opacity:0}}
+.streamers{position:absolute;inset:0;pointer-events:none}
+.streamers i{position:absolute;top:-6%;width:1.1vmin;height:2.3vmin;animation:floatDown 3.3s ease-in both}
+@keyframes floatDown{to{transform:translate(var(--drift),112vh) rotate(535deg)}}
+#outroScene.wreck .omomo{animation:rattle .13s .5s 5 alternate;filter:drop-shadow(0 4px 4px #291d3b44)}
+@keyframes rattle{to{transform:rotate(5deg) translateX(2%)}}
+.fragment,.bolt{position:absolute;inset:0;animation:shatter 2.35s 1.15s ease-in forwards}
+.bolt{inset:45% auto auto 45%;width:10%;aspect-ratio:1;border:3px solid #292043;background:#d7e1ee;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);visibility:hidden}
+.bolt:after{content:"";position:absolute;inset:24%;border-radius:50%;background:#41365d}
+@keyframes shatter{0%{visibility:visible;animation-timing-function:ease-out}30%{visibility:visible;transform:translate(var(--x),var(--y)) rotate(var(--spin))}100%{visibility:visible;transform:translate(calc(2 * var(--x)),85vh) rotate(calc(2 * var(--spin)))}}
+#transformScene .land{position:absolute;bottom:0;width:100%;height:100%;left:0}
+#transformScene #tking{top:26%!important;right:10%!important;width:min(25vw,32vh)!important;filter:drop-shadow(0 8px 12px #38164288)}
+#transformScene .strike{opacity:0}
+#transformScene.thump .strike{opacity:1;transition:opacity .9s}
+.thump .timber{animation:sink 2.2s var(--wait) forwards;transform-origin:bottom;transform-box:fill-box}
+@keyframes sink{to{transform:translateY(138px) rotate(var(--tilt))}}
+.thump .heat{animation:haze 2s infinite}
+@keyframes haze{0%{opacity:0}40%{opacity:.8}100%{opacity:0;transform:translateY(-85px)}}
+.thump .twister{animation:sweep 2.6s ease-in-out infinite alternate}
+@keyframes sweep{to{transform:translateX(120px) skewX(-9deg)}}
+.thump .rain{animation:pour .95s linear infinite}
+@keyframes pour{to{transform:translate(-100px,360px)}}
+.thump .lava{animation:arc 2.2s infinite}
+@keyframes arc{0%{animation-timing-function:ease-out}40%{transform:translate(var(--dx),-105px);animation-timing-function:ease-in}100%{transform:translate(calc(2 * var(--dx)),270px)}}
+#kingScene>svg{animation:approach 9s ease-in-out both;transform-origin:50% 55%}
+#kingScene #kshadow{filter:drop-shadow(0 0 20px #af82fe)}
+#kingScene #kreveal{filter:drop-shadow(0 0 13px #fbc05e)}
+#kingScene #kflash{background:radial-gradient(#ffdc8777,transparent 63%)!important}
+@keyframes approach{to{transform:scale(1.22)}}
+#introScene.mad{animation:none}
+#outroScene.thump,#transformScene.thump{animation:rumble .23s 2}
+@keyframes rumble{25%{transform:translateY(3px)}75%{transform:translateY(-3px)}}
+@media(max-aspect-ratio:4/5){
+ #transformScene .land{height:65%;bottom:14%}
+ #transformScene #tking{top:30%!important}
+ #outroScene.victory .oblob{bottom:27%}
+ #outroScene.victory .omomo{bottom:39%}
+ #outroScene.victory .ocaption:not(#ocap){bottom:8%!important}
+}
+@media(prefers-reduced-motion:reduce){
+ :is(#introScene,#transformScene,#kingScene,#outroScene,#throneScene),:is(#introScene,#transformScene,#kingScene,#outroScene,#throneScene) *{animation:none!important;transition:none!important}
+ .streamers,.bolt,#outroScene.thump .omomo{display:none}
+ #outroScene :is(.oriser,.odropper,.owalker){transform:none}
+ #outroScene .otiny,#introScene .iray{right:5%}
+ #outroScene .oguard{right:var(--gr)}
+ .wreck .fragment{transform:translate(var(--x),var(--y))}
+ #throneScene #tkeyes{opacity:1!important}
+}
+@media(max-height:300px){
+ :is(#introScene,#kingScene,#throneScene,#outroScene,#transformScene) :is(.icaption,.ocaption){font-size:13px;padding:4px 8px}
+ #outroScene .ocaption:not(#ocap){font-size:12px}
+ #outroScene.victory .ohooray{bottom:42%}
+ #outroScene.darken.thump .odropper{bottom:39%!important}
+}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wheart" viewBox="0 0 100 100"><path d="M 50 88 Q 18 63 12 42 Q 6 25 23 15 Q 39 9 50 25 Q 61 10 77 16 Q 93 25 88 43 Q 81 64 50 88 Z" fill="#ff8fab" stroke="#2b2340" stroke-width="7" stroke-linejoin="round"/><path d="M 24 28 Q 28 20 37 18" fill="none" stroke="#ffd3e0" stroke-width="6" stroke-linecap="round"/></symbol><symbol id="walarm" viewBox="0 0 100 100"><g transform="rotate(9 50 50)"><path d="M 44 16 Q 50 10 57 15 Q 62 20 60 30 L 55 58 Q 54 65 49 65 Q 44 65 43 58 L 40 28 Q 39 20 44 16 Z" fill="#ffb703" stroke="#2b2340" stroke-width="7" stroke-linejoin="round"/><circle cx="50" cy="82" r="9" fill="#ffb703" stroke="#2b2340" stroke-width="7"/></g><path d="M 18 22 L 26 30 M 82 18 L 75 27 M 88 44 L 78 46" fill="none" stroke="#2b2340" stroke-width="5" stroke-linecap="round"/></symbol><symbol id="wstar" viewBox="0 0 100 100"><path d="M 50 8 Q 54 26 62 36 Q 74 38 90 40 Q 78 52 70 60 Q 73 74 76 90 Q 62 82 50 76 Q 38 83 24 90 Q 28 74 30 60 Q 21 51 10 40 Q 26 38 38 36 Q 45 25 50 8 Z" fill="#ffd166" stroke="#2b2340" stroke-width="7" stroke-linejoin="round"/></symbol></svg>
@@ -444,7 +522,7 @@
   <path d="M 205 295 q 55 52 110 0 q -12 40 -55 40 q -43 0 -55 -40 Z" fill="#ffffff" class="outline mid"/>
 
 </svg></div><p class="inventor-caption">William <span>the inventor of every blob</span></p></div>
-    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 12:56</p>
+    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 13:18</p>
     <p class="note" style="font-size:0.95rem;opacity:0.65;margin-top:4px">© 2026 William · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-NC 4.0</a></p>
 </div>
 
@@ -13798,15 +13876,75 @@ var qrcode = function() {
     ghard: { was: '#8fce7f', now: '#c96a4f', name: 'GRASSY PLAINS',
              blast: 'The rivers dry up. The ground CRACKS and burns\u2026', sound: 'fire' },
     fhard: { was: '#b5abd6', now: '#c3b7e0', name: 'THE DARK FOREST',
-             blast: 'The trees SINK. Mud and roots swallow the paths\u2026', sound: 'earth' },
+             blast: 'EARTHQUAKE! Trees sink. Roots tear through the mud\u2026', sound: 'earth' },
     shard: { was: '#b9e2fb', now: '#ece0c4', name: 'SUNNY SKIES',
-             blast: 'The blue sky TURNS. Thunder rolls in\u2026', sound: 'wind' },
+             blast: 'TORNADO! Thunder shakes the sky\u2026', sound: 'wind' },
     uhard: { was: '#6b4f35', now: '#efe2c8', name: 'DEEP UNDERGROUND',
-             blast: 'The rock MELTS. Ash and magma pour through\u2026', sound: 'earth' }
+             blast: 'The volcanoes ERUPT! Ash and lava pour out\u2026', sound: 'earth' }
   };
   // CYBORG_KING_SVG is a bare <g> drawn in the throne scene's 1000x620 space;
   // this frames it to his own bounds so he can stand anywhere.
   function kingSvg() { return '<svg viewBox="399 198 211 240" style="width:100%;height:auto;display:block">' + CYBORG_KING_SVG + '</svg>'; }
+// Presentation only. Scenes own their decorative layers, so skipping clears them too.
+function celebrate(stage,world) {
+  const hard=world.endsWith('hard'), hero=stage.querySelector('.omomo');
+  stage.classList.add('victory',hard?'wreck':'rescue');
+  stage.style.setProperty('--ground',WCONF[world].arenaSweep);
+  const cap=stage.querySelector('#ocap');
+  if(hard)cap.textContent=WCONF[world].name.replace(' HARD','').toUpperCase()+' • GIANT MINION SMASHED!';
+  const fx=document.createElement('div');
+  fx.className='streamers';stage.appendChild(fx);
+  for(let i=0;i<42;i++){
+    const bit=document.createElement('i');
+    bit.style.cssText='left:'+((i*43)%101)+'%;background:'+['#fcd05c','#ef6d83','#a0f6e7','#fff4cd','#a49aff'][i%5]+';animation-delay:'+(i%10*.16+(hard?1:0))+'s;--drift:'+((i%7-3)*2)+'vw';
+    fx.appendChild(bit);
+  }
+  if(!hard){
+    hero.insertAdjacentHTML('beforeend','<svg class="love" viewBox="0 0 70 60"><path fill="#f46780" stroke="#462843" stroke-width="4" d="M35 55 Q-9 25 8 9 Q21 -4 35 13 Q50 -4 62 9 Q79 25 35 55Z"/><path d="M14 20q0-8 8-8" fill="none" stroke="#fff6ef" stroke-linecap="round" stroke-width="5"/></svg>');
+    return;
+  }
+  // Fracture the actual world-specific shell around the lens.
+  const shell=hero.firstElementChild;
+  const seams=['0 0,54% 0,46% 32%,57% 47%,25% 55%,0 40%','54% 0,100% 0,100% 60%,57% 47%,46% 32%','0 40%,25% 55%,57% 47%,42% 70%,54% 100%,0 100%','57% 47%,100% 60%,100% 100%,54% 100%,42% 70%'];
+  seams.forEach((clip,i)=>{
+    let panel=document.createElement('div');
+    panel.className='fragment';
+    panel.style.cssText='clip-path:polygon('+clip+');--x:' + [-6,10,-3,7][i]+'vw;--y:'+[-10,-8,1,3][i]+'vh;--spin:'+[-115,145,-60,95][i]+'deg';
+    panel.innerHTML=uniqueSvg(shell.outerHTML);hero.appendChild(panel);
+  });
+  shell.style.visibility='hidden';
+  for(let i=0;i<7;i++) hero.insertAdjacentHTML('beforeend','<b class="bolt" style="--x:'+(i*4-12)+'vw;--y:'+(-7-(i*7%11))+'vh;--spin:'+(i*108)+'deg"></b>');
+}
+function landscape(stage,w){
+  const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+  const hill='<path fill="#554064" d="M0 330Q200 225 420 324T900 290V500H0Z"/>';
+  const crack='<path class="strike" fill="#291e37" d="M401 305L467 358 391 376 515 421 462 500H277L413 439 341 370 432 354Z"/>';
+  const pictures={
+    ghard:`<circle cx="192" cy="218" r="62" fill="#ffe8a1"/><path fill="#73b270" d="M0 297Q128 211 410 316T900 266V500H0Z"/>
+    <path fill="#478960" d="M0 359Q315 272 900 365V500H0Z"/>
+    <path fill="#76deec" d="M410 324Q223 360 433 390T226 500H655Q783 406 471 370T485 324Z"/>
+    <g class="strike"><circle cx="192" cy="218" r="90" fill="#ffae56"/><circle cx="192" cy="218" r="68" fill="#ffe1a0"/>
+    <path fill="#cc6a47" d="M0 297Q128 211 410 316T900 266V500H0Z"/><path fill="#9d483e" d="M0 359Q315 272 900 365V500H0Z"/>
+    <path fill="#e78f59" d="M410 324Q223 360 433 390T226 500H655Q783 406 471 370T485 324Z"/>
+    ${crack}<path stroke="#592b38" stroke-width="8" fill="none" d="M90 500l81-90-41-9 70-52M525 500l94-87 47 6 52-51"/>
+    ${many(5,i=>`<path class="heat" stroke="#ffdf98" stroke-width="8" fill="none" stroke-linecap="round" style="animation-delay:${i*.22}s" d="M${124+i*119} 388q-35-34 0-62t0-67"/>`)}</g>`,
+    fhard:hill+many(10,i=>`<g transform="translate(${i*97+8} ${330+i%3*21}) scale(${.77+i%4*.12})"><g class="timber" style="--tilt:${i%2?22:-18}deg;--wait:${i%4*.17}s"><path fill="#523647" d="M-11 10L-8-122H8L12 10Z"/><path fill="${i%2?'#215260':'#193650'}" d="M0-217L-57-118H-34L-74-59H-40L-77-22H77L40-59H74L34-118H57Z"/><path fill="#5d8980" d="M0-217L-57-118L-15-148Z"/></g></g>`)+
+    '<path fill="#483047" d="M0 343Q185 302 439 352T900 328V500H0Z"/><path class="strike" fill="#875344" d="M0 349Q190 279 460 351T900 339V500H0Z"/>'+crack+
+    '<path class="strike" stroke="#c28e61" stroke-width="14" stroke-linecap="round" fill="none" d="M0 377Q130 297 207 392T367 404M180 363Q203 451 130 500M900 352Q724 320 667 403T502 412M681 385Q649 449 702 491"/>',
+    shard:`<g fill="#fff7df">${many(6,i=>`<ellipse cx="${i*180}" cy="${300+48*(i%2)}" rx="145" ry="53"/>`)}</g>
+    <g class="strike"><path fill="#535078" d="M0 0H900V197Q826 272 703 203Q537 243 436 176Q317 265 219 200Q70 248 0 200Z"/>
+    <path fill="#ffe189" d="M467 175l-98 108h45l-44 99 116-133h-56l74-74Z"/>
+    <g class="twister">${many(11,i=>`<ellipse cx="${238+Math.sin(i*.62)*24}" cy="${205+i*23}" rx="${145-i*12}" ry="21" fill="${i%2?'#716c98':'#918db9'}" stroke="#464265" stroke-width="4"/>`)}</g>
+    ${many(25,i=>`<path class="rain" style="animation-delay:-${i*.07}s" stroke="#cee8f2" stroke-width="6" stroke-linecap="round" d="M${(i*149)%900} 180l-9 29"/>`)}</g>`,
+    uhard:hill+`<path fill="#392a49" d="M0 500V421L163 346 290 207H427L500 302 900 474V500Z"/>
+    <g class="strike"><path fill="#f6713e" d="M282 211Q349 168 433 211L539 334 408 258 469 388 340 240 210 321Z"/>
+    <path fill="#ffd163" d="M285 209Q347 183 431 210L386 217 399 264 355 224 309 247 327 218Z"/>
+    ${many(15,i=>`<circle class="lava" cx="349" cy="212" r="${5+i%5*2}" fill="${i%2?'#ffda69':'#ff7945'}" style="--dx:${(i*71)%350-165}px;animation-delay:${i*.12}s"/>`)}
+    <path fill="#db5537" d="M0 411Q173 377 428 430T900 399V500H0Z"/><path fill="#ffc24f" d="M0 465Q176 401 410 461T900 430V500H0Z"/></g>`
+  };
+  stage.insertAdjacentHTML('afterbegin','<svg class="land" viewBox="0 0 900 500" preserveAspectRatio="xMidYMax meet">'+pictures[w]+'</svg>');
+}
+
   function worldTransformScene(wid, cb) {
     var H = HARD_HIT[wid];
     if (!H || document.getElementById('transformScene')) { cb(); return; }
@@ -13816,10 +13954,10 @@ var qrcode = function() {
     O.innerHTML =
       '<div id="tking" style="position:absolute;top:12%;right:8%;width:30%;max-width:200px;opacity:0;transition:opacity .6s ease">' +
         kingSvg() + '</div>' +
-      '<div id="tray" style="position:absolute;top:30%;right:30%;width:0;height:14px;border-radius:8px;background:#ff5fa2;box-shadow:0 0 18px #ff5fa2;transform:rotate(24deg);transform-origin:right center;transition:width .5s ease"></div>' +
-      '<div class="ocaption" id="tcap">' + H.name + ' \u2026</div>' +
+
+      '<div class="ocaption" id="tcap">' + (wid === 'ghard' ? 'Meanwhile, in the Grassy Plains' : 'Earlier, in ' + ({fhard:'the Dark Forest',shard:'Sunny Skies',uhard:'Deep Underground'})[wid]) + '…</div>' +
       '<div class="iskip">\u23ed\ufe0f tap to skip</div>';
-    document.body.appendChild(O);
+    landscape(O,wid); document.body.appendChild(O);
     var timers = [], done = false;
     function finish() { if (done) return; done = true; timers.forEach(clearTimeout); if (O.parentNode) O.remove(); cb(); }
     var armed = false;
@@ -13828,22 +13966,22 @@ var qrcode = function() {
     var cap = function (t) { var c = document.getElementById('tcap'); if (c) c.textContent = t; };
     timers.push(setTimeout(function () {
       var k = document.getElementById('tking'); if (k) k.style.opacity = '1';
-      cap('\ud83d\udc51 THE CYBORG KING found it.');
+      cap('\ud83d\udc51 The Cyborg King strikes the land itself!');
       try { playSound('dark'); } catch (e) {}
-    }, 900));
+    }, 3300));
     timers.push(setTimeout(function () {
-      var r = document.getElementById('tray'); if (r) r.style.width = '70%';
+      O.querySelector('#tking').style.filter='drop-shadow(0 0 18px #31103d)';
       try { playSound(H.sound); } catch (e) {}
-    }, 2300));
+    }, 6550));
     timers.push(setTimeout(function () {
       O.style.background = H.now;
       O.classList.add('thump');
       cap(H.blast);
-    }, 3000));
+    }, 7150));
     timers.push(setTimeout(function () {
-      cap('\ud83d\udd25 ' + H.name + ' HARD MODE!');
-    }, 5000));
-    timers.push(setTimeout(finish, 7000));
+      cap(H.name + ' HARD MODE!');
+    }, 12400));
+    timers.push(setTimeout(finish, 16000));
   }
   function cyborgKingScene(cb) {
     if (document.getElementById('kingScene')) return;
@@ -13887,7 +14025,7 @@ var qrcode = function() {
     timers.push(setTimeout(function () {
       var c = document.getElementById('kcap');
       if (c) c.textContent = '👑 THE KING RISES FROM HIS THRONE…';
-    }, 2400));
+    }, 3400));
     timers.push(setTimeout(function () {
       var f = document.getElementById('kflash');
       if (f) f.style.animation = 'kflash 0.9s ease-out both';
@@ -13904,13 +14042,13 @@ var qrcode = function() {
       var c = document.getElementById('kcap');
       if (c) c.textContent = '⚙️ THE CYBORG KING!';
       try { playSound('spark'); } catch (er) {}
-    }, 4800));
+    }, 6800));
     timers.push(setTimeout(function () {
       var c = document.getElementById('kcap');
       if (c) c.textContent = '⚙️ THE CYBORG KING: “Now I shall claim the blob world!”';
       try { playSound('coal'); } catch (er) {}
-    }, 7200));
-    timers.push(setTimeout(finish, 11200));
+    }, 9900));
+    timers.push(setTimeout(finish, 15300));
   }
   var HARDOF = { fire: 'heat', wind: 'tumbleweed', water: 'river', earth: 'cactus' };
   function levelTap(w, n) {
@@ -14594,7 +14732,7 @@ var qrcode = function() {
   var WORLD_OF = { earth:'grassy', fire:'grassy', water:'grassy', wind:'grassy', dark:'forest', fairy:'forest', moss:'forest', tree:'forest', cloud:'skies', light:'skies', firework:'skies', rain:'skies', coal:'underground', gem:'underground', gold:'underground', copper:'underground', cloth:'city', heart:'city', brick:'city', glass:'city', mars:'solar', venus:'solar', jupiter:'solar', saturn:'solar', river:'ghard', heat:'ghard', cactus:'ghard', tumbleweed:'ghard', root:'fhard', mud:'fhard', cave:'fhard', firefly:'fhard', tornado:'shard', lightning:'shard', thunder:'shard', hail:'shard', ash:'uhard', obsidian:'uhard', magma:'uhard', geyser:'uhard' };
   var worldsData = { grassy: { team: [], gold: [], chosen: null, enemyTeam: [], stars: {} }, ghard: { team: [], gold: [], chosen: null, enemyTeam: [], stars: {} }, fhard: { team: [], gold: [], chosen: null, enemyTeam: [], stars: {} }, shard: { team: [], gold: [], chosen: null, enemyTeam: [], stars: {} }, uhard: { team: [], gold: [], chosen: null, enemyTeam: [], stars: {} }, forest: { team: [], gold: [], chosen: null, enemyTeam: [], stars: {} }, skies: { team: [], gold: [], chosen: null, enemyTeam: [], stars: {} }, underground: { team: [], gold: [], chosen: null, enemyTeam: [], stars: {} }, city: { team: [], gold: [], chosen: null, enemyTeam: [], stars: {} } };
   var teamStars = {};
-  function stashWorld() { worldsData[curWorld] = { team: team, gold: goldLevels, chosen: chosenBlob, enemyTeam: enemyTeam, stars: teamStars }; }
+  function stashWorld() { worldsData[curWorld] = { ...worldsData[curWorld], team: team, gold: goldLevels, chosen: chosenBlob, enemyTeam: enemyTeam, stars: teamStars }; }
   function switchWorld(w) {
     if (w === curWorld) return;
     stashWorld();
@@ -15814,10 +15952,10 @@ var qrcode = function() {
     I.addEventListener('click', function () { if (armed) finish(); });
     var cap = function (t) { var c = document.getElementById('icap'); if (c) c.textContent = t; };
     timers.push(setTimeout(function () {   // the ray appears
-      cap('…until something happened.');
+      cap('…until a strange ray gun appeared.');
       I.insertAdjacentHTML('beforeend', '<div class="iray"><svg viewBox="-14 -24 198 128" style="width:100%"><g transform="rotate(14 60 40)"><rect x="18" y="42" width="24" height="38" rx="9" fill="#6f6a7d" stroke="#2b2340" stroke-width="6"/><rect x="-6" y="8" width="100" height="34" rx="14" fill="#9a94a8" stroke="#2b2340" stroke-width="6"/><rect x="86" y="12" width="18" height="26" rx="6" fill="#6f6a7d" stroke="#2b2340" stroke-width="5"/><circle cx="112" cy="25" r="10" fill="#ff5fa2" stroke="#2b2340" stroke-width="5"/></g></svg></div>');
       try { playSound('dark'); } catch (e) {}
-    }, 3200));
+    }, 4600));
     timers.push(setTimeout(function () {   // ZAP
       var rayEl = I.querySelector('.iray');
       if (rayEl) {
@@ -15834,7 +15972,7 @@ var qrcode = function() {
         rayEl.insertAdjacentHTML('beforeend', '<div class="izap" style="width:' + len + 'px;--zang:' + ang.toFixed(1) + 'deg"></div>');
       }
       try { playSound('firework'); } catch (e) {}
-    }, 4400));
+    }, 6100));
     timers.push(setTimeout(function () {   // Momo goes MAD
       cap('The guardians went CRAZY and started attacking!');
       I.classList.add('mad');
@@ -15859,19 +15997,19 @@ var qrcode = function() {
           I.insertAdjacentHTML('beforeend', '<div class="iproj" style="left:' + lp + '%;top:' + tp + '%;--dx:' + dx + 'vw">' + ['🔥', '💧', '🪨', '🌪️'][i2] + '</div>');
         }, dt));
       });
-    }, 5600));
+    }, 7750));
     timers.push(setTimeout(function () {   // the blobs FLEE
       cap('Now it\u2019s up to YOU to save the blob world!');
       [].forEach.call(I.querySelectorAll('.iwalk'), function (b, i2) {
         b.style.animation = 'iflee 1.6s ease-in ' + ((i2 % 4) * 0.15) + 's forwards';
       });
       try { playSound('wind'); } catch (e) {}
-    }, 9000));
+    }, 12300));
     timers.push(setTimeout(function () {
       var c = document.getElementById('icap');
       if (c) c.insertAdjacentHTML('afterend', '<div class="icaption" style="top:auto;bottom:16%;background:#ffe9a8">▶ Tap to START!</div>');
-    }, 11200));
-    timers.push(setTimeout(finish, 16000));
+    }, 16600));
+    timers.push(setTimeout(finish, 20100));
   }
   function momoOutro() {
     if (document.getElementById('outroScene')) return;
@@ -15886,7 +16024,7 @@ var qrcode = function() {
       '<div class="omomo">' + uniqueSvg(MOMO_SVG) + '</div>' +
       '<div class="ocaption" id="ocap">MOMO IS FREE! HOORAY! 🎉</div>' +
       '<div class="iskip">⏭️ tap to skip</div>';
-    document.body.appendChild(O);
+    celebrate(O,'grassy'); document.body.appendChild(O);
     var timers = [];
     var done = false;
     function finish() {
@@ -15905,7 +16043,7 @@ var qrcode = function() {
       O.classList.add('thump');
       try { playSound('earth'); } catch (e) {}
       [].forEach.call(O.querySelectorAll('.ohooray'), function (h) { h.textContent = '❗'; });
-    }, 4600));
+    }, 5100));
     timers.push(setTimeout(function () {
       cap('THE DARK FOREST BLOBS: “You\u2019re not getting past us, Tiny!”');
       O.insertAdjacentHTML('beforeend', '<div class="otiny">' + uniqueSvg(TINY_SVG) + '</div>');
@@ -15913,12 +16051,12 @@ var qrcode = function() {
         O.insertAdjacentHTML('beforeend', '<div class="oguard" style="--gr:' + (18 + i * 10) + '%;animation-delay:' + (0.2 + i * 0.15) + 's">' + uniqueSvg(formSvg(f, 1)) + '</div>');
       });
       try { playSound('dark'); } catch (e) {}
-    }, 6400));
+    }, 8550));
     timers.push(setTimeout(function () {
       var c = document.getElementById('ocap');
       if (c) c.insertAdjacentHTML('afterend', '<div class="ocaption" style="top:auto;bottom:4%;background:#ffe9a8">🌲 DARK FOREST is OPEN! Tap to continue!</div>');
-    }, 8600));
-    timers.push(setTimeout(finish, 14000));
+    }, 14500));
+    timers.push(setTimeout(finish, 19200));
   }
   function tinyOutro() {
     if (document.getElementById('outroScene')) return;
@@ -15934,7 +16072,7 @@ var qrcode = function() {
       '<div class="omomo">' + uniqueSvg(TINY_SVG) + '</div>' +
       '<div class="ocaption" id="ocap" style="background:#fffdf5">TINY IS FREE! HOORAY! 🎉</div>' +
       '<div class="iskip">⏭️ tap to skip</div>';
-    document.body.appendChild(O);
+    celebrate(O,'forest'); document.body.appendChild(O);
     var timers = [];
     var done = false;
     function finish() {
@@ -15953,7 +16091,7 @@ var qrcode = function() {
       O.classList.add('thump');
       try { playSound('wind'); } catch (e) {}
       [].forEach.call(O.querySelectorAll('.ohooray'), function (h) { h.textContent = '❗'; });
-    }, 4600));
+    }, 5100));
     timers.push(setTimeout(function () {
       cap('THE SUNNY SKIES BLOBS: “You\u2019re not getting past us, Jerry!”');
       ['cloud', 'light', 'rain', 'firework'].forEach(function (f, i) {
@@ -15961,12 +16099,12 @@ var qrcode = function() {
       });
       O.insertAdjacentHTML('beforeend', '<div class="odropper" style="bottom:24%;right:2%;width:30%;animation-delay:0.7s">' + uniqueSvg(JERRY_SVG) + '</div>');
       try { playSound('cloud'); } catch (e) {}
-    }, 6400));
+    }, 8550));
     timers.push(setTimeout(function () {
       var c = document.getElementById('ocap');
       if (c) c.insertAdjacentHTML('afterend', '<div class="ocaption" style="top:auto;bottom:4%;background:#ffe9a8">☀️ SUNNY SKIES is OPEN! Tap to continue!</div>');
-    }, 8600));
-    timers.push(setTimeout(finish, 14000));
+    }, 14500));
+    timers.push(setTimeout(finish, 19200));
   }
   function worldOutro(opts) {
     if (document.getElementById('outroScene')) return;
@@ -15985,7 +16123,7 @@ var qrcode = function() {
       '<div class="omomo">' + uniqueSvg(opts.freedSvg) + '</div>' +
       '<div class="ocaption" id="ocap">' + (opts.openText || (opts.freedName + ' IS FREE! HOORAY! 🎉')) + '</div>' +
       '<div class="iskip">⏭️ tap to skip</div>';
-    document.body.appendChild(O);
+    celebrate(O,opts.world); document.body.appendChild(O);
     var timers = [];
     var done = false;
     function finish() { if (done) return; done = true; timers.forEach(clearTimeout); if (O.parentNode) O.remove(); }
@@ -15999,7 +16137,7 @@ var qrcode = function() {
       O.classList.add('thump');
       try { playSound(opts.alarmSound); } catch (e) {}
       [].forEach.call(O.querySelectorAll('.ohooray'), function (h) { h.textContent = '❗'; });
-    }, 4600));
+    }, 5100));
     timers.push(setTimeout(function () {
       cap(opts.line);
       var cls = opts.arrive === 'rise' ? 'oriser' : (opts.arrive === 'walk' ? 'owalker' : 'odropper');
@@ -16008,12 +16146,12 @@ var qrcode = function() {
       });
       if (opts.nextBossSvg) O.insertAdjacentHTML('beforeend', '<div class="' + cls + '" style="bottom:24%;right:2%;width:30%;animation-delay:0.7s">' + uniqueSvg(opts.nextBossSvg) + '</div>');
       try { playSound(opts.arriveSound); } catch (e) {}
-    }, 6400));
+    }, 8550));
     timers.push(setTimeout(function () {
       var c = document.getElementById('ocap');
       if (c) c.insertAdjacentHTML('afterend', '<div class="ocaption" style="top:auto;bottom:4%;background:#ffe9a8">' + opts.nextText + '</div>');
-    }, 8600));
-    timers.push(setTimeout(finish, 14000));
+    }, 14500));
+    timers.push(setTimeout(finish, 19200));
   }
   function sciDefeatOutro() {
     if (document.getElementById('outroScene')) return;
@@ -16043,13 +16181,13 @@ var qrcode = function() {
       var c = document.getElementById('ocap');
       if (c) c.textContent = '…AND HE RUNS AWAY!! 💨';
       try { playSound('wind'); } catch (e) {}
-    }, 2400));
+    }, 3500));
     timers.push(setTimeout(function () {
       var c = document.getElementById('ocap');
       if (c) c.textContent = '🎉 EVERY BLOB IS FREE — THE END… for now!';
       try { playSound('fairy'); } catch (e) {}
-    }, 4400));
-    timers.push(setTimeout(finish, 7000));
+    }, 6200));
+    timers.push(setTimeout(finish, 11100));
   }
   function throneScene() {
     if (document.getElementById('throneScene')) return;
@@ -16101,18 +16239,18 @@ var qrcode = function() {
     // one beat at a time — a tap moves to the NEXT line, it never skips
     // the whole scene (William caught the King getting zipped past, Q100)
     var BEATS = [
-      { hold: 5000, fn: function () {
+      { hold: 9400, fn: function () {
         var c = document.getElementById('tcap');
         if (c) c.textContent = '🧪 THE SCIENTIST: “The blobs have a very good claim on their kingdom, sir. I could not defeat it.”';
       } },
-      { hold: 3400, fn: function () {
+      { hold: 4100, fn: function () {
         var e = document.getElementById('tkeyes');
         if (e) e.style.cssText = 'animation: tglow 0.8s ease-out both;';
         var c = document.getElementById('tcap');
         if (c) c.textContent = '👑 ???: “What if… I go.”';
         try { playSound('coal'); } catch (er) {}
       } },
-      { hold: 2600, fn: function () {
+      { hold: 3200, fn: function () {
         var c = document.getElementById('tcap');
         if (c) c.textContent = '⚡ TO BE CONTINUED… ⚡';
         try { playSound('spark'); } catch (er) {}
@@ -16131,7 +16269,7 @@ var qrcode = function() {
     setTimeout(function () { armed = true; }, 800);
     O.addEventListener('click', function () { if (armed) runBeat(); });
     try { playSound('dark'); } catch (e) {}
-    beatTimer = setTimeout(runBeat, 2600);
+    beatTimer = setTimeout(runBeat, 3600);
   }
   // ---- HARD-WORLD victory scenes, built on the same worldOutro template as the
   // story worlds: you win, the minion is smashed, an alarm, then the NEXT hard
@@ -16215,7 +16353,7 @@ var qrcode = function() {
       '<div class="ocaption" id="ocap">DOOFUS IS FREE! ALL SIX GUARDIANS ARE SAVED! 🎉</div>' +
       '<div class="parade oparade">' + document.getElementById('dexParade').innerHTML + '</div>' +
       '<div class="iskip">⏭️ tap to skip</div>';
-    document.body.appendChild(O);
+    celebrate(O,'solar'); document.body.appendChild(O);
     var timers = [];
     var done = false;
     function finish() { if (done) return; done = true; timers.forEach(clearTimeout); if (O.parentNode) O.remove(); }
@@ -16225,13 +16363,14 @@ var qrcode = function() {
     var cap = function (t) { var c = document.getElementById('ocap'); if (c) c.textContent = t; };
     try { playSound('fairy'); } catch (e) {}
     timers.push(setTimeout(function () {
-      cap('…but THE SCIENTIST BLOB shows himself!');
+      cap('Wait… that’s the same ray gun!');
+      timers.push(setTimeout(function(){cap('It was the SCIENTIST BLOB all along!');},3600));
       O.style.background = '#120e22';
       O.insertAdjacentHTML('beforeend', '<div class="owalker" style="bottom:20%;right:2%;width:26%"><svg viewBox="0 0 520 560" style="width:100%"><path d="M 260 80 q 175 -22 220 138 q 42 140 -80 214 q -132 84 -262 10 q -116 -78 -78 -212 q 40 -140 200 -150 Z" fill="#221a3e" stroke="#2b2340" stroke-width="10" stroke-linejoin="round"/><circle cx="215" cy="218" r="13" fill="#b39ddb"/><circle cx="305" cy="218" r="13" fill="#b39ddb"/><circle cx="220" cy="213" r="5" fill="#fff"/><circle cx="310" cy="213" r="5" fill="#fff"/><path d="M 190 190 l 48 14 M 330 190 l -48 14" stroke="#8a7ab5" stroke-width="10" stroke-linecap="round"/><path d="M 233 276 q 28 16 54 0" fill="none" stroke="#8a7ab5" stroke-width="9" stroke-linecap="round"/><path d="M 78 342 Q 260 296 442 342 L 448 468 Q 260 530 72 468 Z" fill="#f7f1e3" stroke="#2b2340" stroke-width="9" stroke-linejoin="round"/><path d="M 78 342 Q 260 296 442 342 L 437 366 Q 260 322 83 366 Z" fill="#fffdf5" stroke="#2b2340" stroke-width="7" stroke-linejoin="round"/><path d="M 260 328 L 260 512" stroke="#d8d2c2" stroke-width="7" stroke-linecap="round"/><circle cx="274" cy="392" r="6" fill="#2b2340"/><circle cx="274" cy="432" r="6" fill="#2b2340"/><circle cx="274" cy="472" r="6" fill="#2b2340"/><rect x="140" y="400" width="52" height="44" rx="8" fill="#fffdf5" stroke="#2b2340" stroke-width="6"/><path d="M 154 404 l 0 -18 M 168 404 l 0 -22" stroke="#c74fa3" stroke-width="6" stroke-linecap="round"/><g transform="translate(370,300) rotate(-24)"><rect x="14" y="24" width="22" height="36" rx="8" fill="#6f6a7d" stroke="#2b2340" stroke-width="6"/><rect x="-8" y="-4" width="92" height="30" rx="13" fill="#9a94a8" stroke="#2b2340" stroke-width="6"/><circle cx="100" cy="11" r="9" fill="#ff5fa2" stroke="#2b2340" stroke-width="5"/></g></svg></div>');
       try { playSound('dark'); } catch (e) {}
-    }, 4600));
+    }, 5400));
     timers.push(setTimeout(function () {
-      cap('HE ZAPS ALL THE GUARDIANS WITH HIS MAD-RAY!');
+      cap('ZAP! His mad-ray hits all six guardians again!');
       O.classList.add('thump');
       try { playSound('firework'); } catch (e) {}
       [].forEach.call(O.querySelectorAll('.ohooray'), function (h) { h.textContent = '❗'; });
@@ -16239,12 +16378,12 @@ var qrcode = function() {
       [MOMO_SVG, TINY_SVG, JERRY_SVG, BUB_SVG, FATSO_SVG, DOOFUS_SVG].forEach(function (bs, i) {
         O.insertAdjacentHTML('beforeend', '<div class="odropper" style="bottom:46%;left:' + (2 + i * 16) + '%;width:14%;animation-delay:' + (0.12 * i) + 's">' + uniqueSvg(bs.replace('</svg>', swirl + '</svg>')) + '</div>');
       });
-    }, 7400));
+    }, 13100));
     timers.push(setTimeout(function () {
       var c = document.getElementById('ocap');
       if (c) c.insertAdjacentHTML('afterend', '<div class="ocaption" style="top:auto;bottom:4%;background:#ffe9a8">😡 MADDER THAN EVER — free them all in the ❓ SECRET WORLD!</div>');
-    }, 10400));
-    timers.push(setTimeout(finish, 16000));
+    }, 17800));
+    timers.push(setTimeout(finish, 23500));
   }
   var GAME_URL = 'https://attackoftheblobs.com/';
   var shareBtn = document.getElementById('shareBtn');
@@ -17061,7 +17200,8 @@ var qrcode = function() {
       goTo(screen);
       scrollToFrontier(easyWorld);
     };
-    var transformed = (worldsData[wid] || {}).hit;
+    var savedWorld = worldsData[wid] || {};
+    var transformed = savedWorld.hit || (savedWorld.gold || []).length > 0;
     var afterKing = function () {
       // enter the world FIRST, then play the transform over it — you watch the
       // world you are standing in turn hard, and nothing blocks navigation
