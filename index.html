@@ -484,8 +484,27 @@
 @keyframes alarmPop{0%{transform:scale(.45) rotate(-20deg)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#outroScene.thump .ohooray>svg{animation:none}}
 </style>
-</head>
+<style>
+#familyDialog{font:inherit;text-align:center;max-height:90dvh;width:min(94vw,440px);max-width:94vw;box-sizing:border-box;padding:15px;background:#fff6e2;color:#271e40;border:3px solid #271e40;border-radius:22px;overscroll-behavior:contain}
+#familyDialog::backdrop{background:#1b1234c9}
+#familyDialog h2{font-size:23px;margin:4px 0;overflow-wrap:anywhere}
+#familyDialog p{font-size:16px;line-height:1.35;margin:11px auto}
+#familyDialog button,#familyInput,.familyBtn{font:inherit;font-weight:bold;border:2px solid #271e40;min-height:44px;border-radius:14px;box-sizing:border-box;padding:8px 12px;color:#271e40;background:#a5ecd6;cursor:pointer}
+#familyDialog button{display:block;margin:10px auto;width:100%;box-shadow:0 3px #271e40}
+#familyDialog #familyClose{width:auto;margin:0 0 8px auto;background:#ffd166}
+#familyInput{width:100%;max-width:100%;background:white;text-align:center;cursor:text;font-size:16px}
+#familyDialog button:disabled{opacity:.6}
+#familyCode{display:block;overflow-wrap:anywhere;font:bold 21px/1.5 monospace;background:white;padding:12px;border-radius:12px;user-select:all;-webkit-user-select:all}
+#familyError{color:#9d1938}
+#familyDialog #familyUnlink{background:#fff}
+.familyBtn{font-size:16px;max-width:95%;margin:0 auto 12px}
+.familyBtn[hidden]{display:none}
+</style></head>
 <body>
+<dialog id="familyDialog" aria-label="Cloud saves">
+<button id="familyClose">Done</button>
+<div id="familyBody"></div>
+</dialog>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wheart" viewBox="0 0 100 100"><path d="M 50 88 Q 18 63 12 42 Q 6 25 23 15 Q 39 9 50 25 Q 61 10 77 16 Q 93 25 88 43 Q 81 64 50 88 Z" fill="#ff8fab" stroke="#2b2340" stroke-width="7" stroke-linejoin="round"/><path d="M 24 28 Q 28 20 37 18" fill="none" stroke="#ffd3e0" stroke-width="6" stroke-linecap="round"/></symbol><symbol id="walarm" viewBox="0 0 100 100"><g transform="rotate(9 50 50)"><path d="M 44 16 Q 50 10 57 15 Q 62 20 60 30 L 55 58 Q 54 65 49 65 Q 44 65 43 58 L 40 28 Q 39 20 44 16 Z" fill="#ffb703" stroke="#2b2340" stroke-width="7" stroke-linejoin="round"/><circle cx="50" cy="82" r="9" fill="#ffb703" stroke="#2b2340" stroke-width="7"/></g><path d="M 18 22 L 26 30 M 82 18 L 75 27 M 88 44 L 78 46" fill="none" stroke="#2b2340" stroke-width="5" stroke-linecap="round"/></symbol><symbol id="wstar" viewBox="0 0 100 100"><path d="M 50 8 Q 54 26 62 36 Q 74 38 90 40 Q 78 52 70 60 Q 73 74 76 90 Q 62 82 50 76 Q 38 83 24 90 Q 28 74 30 60 Q 21 51 10 40 Q 26 38 38 36 Q 45 25 50 8 Z" fill="#ffd166" stroke="#2b2340" stroke-width="7" stroke-linejoin="round"/></symbol></svg>
 
 <!-- ============ SCREEN 1 : HOME ============ -->
@@ -548,7 +567,7 @@
   <path d="M 205 295 q 55 52 110 0 q -12 40 -55 40 q -43 0 -55 -40 Z" fill="#ffffff" class="outline mid"/>
 
 </svg></div><p class="inventor-caption">William <span>the inventor of every blob</span></p></div>
-    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 13:42</p>
+    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 14:09</p>
     <p class="note" style="font-size:0.95rem;opacity:0.65;margin-top:4px">© 2026 William · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-NC 4.0</a></p>
 </div>
 
@@ -556,6 +575,7 @@
   <h2 class="world">👤 Who's playing?</h2>
   <div id="whoCards" class="whocards"></div>
 <p class="note">Your game saves itself on this device.</p>
+<div style="text-align:center"><button class="familyBtn" id="familyJoin" hidden>Link this device</button></div>
   <p style="text-align:center;margin:10px 0"><button id="manageBtn" class="quietlink">✏️ Edit players</button></p>
   <div id="nameEntry" hidden style="text-align:center;margin-top:14px">
     <p class="note" style="font-weight:bold">Type your name to start a brand-new game:</p>
@@ -564,10 +584,10 @@
   </div>
   <div id="portPanel" hidden style="margin-top:14px">
     <p class="note" style="font-weight:bold">📱 Bring your game from another device — 3 steps:</p>
-    <p class="note">1️⃣ On your OLD device: tap PLAY, then your name, then "💾 Move my game" → "📱 Show my QR code".</p>
+    <p class="note">1️⃣ On your OLD device: tap PLAY, then your name, then "💾 Copy my game" → "📱 Show my QR code".</p>
     <p class="note">2️⃣ Point THIS device's camera at the square.</p>
     <p class="note">3️⃣ Tap the link that pops up — your game appears here! ✨</p>
-    <p class="note">🔄 Been here before? Scanning again UPDATES your copy with your newest progress!</p>
+    <p class="note">🔄 Been here before? Each transfer makes a separate copy. Use Cloud saves to keep playing across devices.</p>
     <p class="note" style="font-weight:bold">No camera? Paste your game code:</p>
     <p style="text-align:center"><input id="pasteBox" placeholder="Paste your game code" style="font:inherit;font-weight:bold;text-align:center;border:3px solid #2b2340;border-radius:14px;padding:6px 12px;width:230px;background:var(--card);font-size:0.95rem"> <button id="pasteBtn" class="back" style="position:static">✅ Bring my game</button></p>
   </div>
@@ -575,6 +595,7 @@
 
 <div id="screen-hub" class="screen" hidden>
   <p class="hubhi" id="hubGreeting">Hi!</p>
+  <div style="text-align:center"><button class="familyBtn" id="familyHub" hidden>Cloud saves</button></div>
   <p style="text-align:center;margin:0 0 14px"><button id="rulesBtn" class="back" style="position:static">📜 How to Play</button></p>
   <div class="hero-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" >
   <defs>
@@ -693,7 +714,7 @@
   <div class="homefooter">
     <button id="switchBtn" class="quietlink">👤 Switch player</button>
     <details style="margin:14px auto 0;max-width:420px">
-      <summary class="note" style="cursor:pointer;font-weight:bold">💾 Move my game to another device</summary>
+      <summary class="note" style="cursor:pointer;font-weight:bold">💾 Copy my game to another device</summary>
       <p style="margin:8px 0"><button id="qrBtn" class="back" style="position:static">📱 Show my QR code</button> <button id="copySaveBtn" class="back" style="position:static">📋 Copy my game code</button></p>
       <div id="qrBox" style="display:flex;justify-content:center;margin:8px 0"></div>
       <p class="note" id="qrHint" hidden>Point the OTHER device’s camera at the square, tap the link that pops up — your game loads there automatically!</p>
@@ -5715,7 +5736,7 @@
 <div class="whocards" id="pvpProfRow"></div>
 <div id="pvpPortPanel" hidden style="margin-top:14px">
 <p class="note" style="font-weight:bold">📱 Bring a friend’s game from another device — 3 steps:</p>
-<p class="note">1️⃣ On THEIR device: tap PLAY, tap their name, then “💾 Move my game” → “📱 Show my QR code”.</p>
+<p class="note">1️⃣ On THEIR device: tap PLAY, tap their name, then “💾 Copy my game” → “📱 Show my QR code”.</p>
 <p class="note">2️⃣ Point THIS device’s camera at the square.</p>
 <p class="note">3️⃣ Tap the link that pops up — their name appears here, ready to battle! ✨</p>
 </div>
@@ -11397,7 +11418,7 @@
   <p><b>😎 Accessories:</b> buy them at the Shop, then tap the ➕ Add accessories! buttons in the Blobdex to put them on your blobs. They wear them into battle!</p>
   <p><b>⚔️ 2-Player:</b> tap ⚔️ 2-Player to battle a friend on one screen. You can only use blobs you’ve EARNED — more stars means a better chance to hit! The 🧠 Coach shows the chances.</p>
   <p><b>👥 Players:</b> every name on the home page is a whole separate game — own coins, own blobs, own levels! Tap a name to switch players, or type a new name to add someone. (Each device keeps its own players.)</p>
-  <p><b>📱 Moving devices:</b> PLAY → your name → “💾 Move my game” shows a QR square. Point the new device’s camera at it — done!</p>
+  <p><b>📱 Moving devices:</b> For shared progress, pick your name and open Cloud saves. Use Link this device on your second device. Copy my game makes a separate one-time copy.</p>
 </div>
 </div>
 
@@ -13740,6 +13761,7 @@ var qrcode = function() {
     if (id !== 'screen-battle' && rally && battleState !== 'over') rally = null;
     try { if (!fromPop && id !== 'screen-home' && typeof history.pushState === 'function') history.pushState({ s: id }, ''); } catch (e) {}
     screens.forEach(function (s) { document.getElementById(s).hidden = (s !== id); });
+    if (familyCloud) familyCloud.screen(id);
     backBtn.hidden = (id === 'screen-home');
     if (id === 'screen-levels' || id === 'screen-levels-forest' || id === 'screen-levels-skies' || id === 'screen-levels-underground') { try { applyHardUI(); } catch (e) {} }
     var ub = document.getElementById('undoBtn');
@@ -14244,12 +14266,22 @@ function landscape(stage,w){
   // --- saving (architecture: all progress lives in one save object) ---
   var PROFILES_KEY = 'aotb-profiles';
   var DAMAGED_KEY = 'aotb-profiles-damaged';
+  // Keep a one-time, device-only copy of pre-link saves, before player edits.
+  try {
+    var beforeCloud = localStorage.getItem(PROFILES_KEY);
+    if (beforeCloud && !localStorage.getItem('aotb-before-cloud-v1') && !JSON.parse(beforeCloud).cloud)
+      localStorage.setItem('aotb-before-cloud-v1',beforeCloud);
+  } catch (e) {}
   var saveBroken = false;   // the save exists but will not parse — never overwrite it silently
   function loadAll() {
     var raw = null;
-    try { raw = localStorage.getItem(PROFILES_KEY); } catch (e) { return null; }
+    try { raw = localStorage.getItem(PROFILES_KEY); } catch (e) { saveBroken=true; return null; }
     if (raw === null || raw === '') return null;          // no save yet: a genuinely new player
-    try { return JSON.parse(raw); } catch (e) {
+    try {
+      var parsed = JSON.parse(raw);
+      if (!parsed || !parsed.profiles || typeof parsed.profiles !== 'object' || Array.isArray(parsed.profiles)) throw Error('Unreadable profiles');
+      return parsed;
+    } catch (e) {
       saveBroken = true;
       // keep the damaged text so it can be recovered by hand; never clobber an earlier rescue copy
       try { if (!localStorage.getItem(DAMAGED_KEY)) localStorage.setItem(DAMAGED_KEY, raw); } catch (e2) {}
@@ -14257,6 +14289,7 @@ function landscape(stage,w){
     }
   }
   function saveAll(all) {
+    if (saveBroken) { showSaveWarn('Could not read local saves. The original was left alone. Ask a grown-up.'); return false; }
     try { localStorage.setItem(PROFILES_KEY, JSON.stringify(all)); return true; }
     catch (e) { showSaveWarn('😟 Could not save! This device is out of room — ask a grown-up.'); return false; }
   }
@@ -14274,9 +14307,14 @@ function landscape(stage,w){
     if (!playerName) return;   // no ghost profiles — name first!
     var all = loadAll() || { profiles: {}, current: '' };
     var key = playerName;
-    all.profiles[key] = currentSaveObj();
+    var snapshot = currentSaveObj();
+    if (familyCloud && familyCloud.blocked(all,key,snapshot)) return;
+    all.profiles[key] = snapshot;
     all.current = key;
-    saveAll(all);
+    if (saveAll(all) && familyCloud) {
+      familyCloud.remember(key,snapshot);
+      familyCloud.changed(key,all);
+    }
   }
   function applyState(s) {
     s = s || {};
@@ -14290,6 +14328,7 @@ function landscape(stage,w){
     if (SANDBOX) { coins = Math.max(coins, 1000); coinsF = Math.max(coinsF, 1000); coinsS = Math.max(coinsS, 1000); coinsU = Math.max(coinsU, 1000); coinsC = Math.max(coinsC, 1000); coinsSp = Math.max(coinsSp, 1000); }
     ownedAccs = s.accs || []; ownedArmor = s.armor || []; equip = s.equip || {};
     if (s.name) playerName = s.name;
+    if (familyCloud) familyCloud.remember(playerName, (loadAll() || {profiles:{}}).profiles[playerName]);
     popped = s.pops || 0;
     rushProgress = s.rush || 0;
     sciProgress = s.sci || 0;
@@ -16982,7 +17021,7 @@ function landscape(stage,w){
     names.forEach(function (nm) {
       var b = document.createElement('button');
       b.className = 'whocard' + (nm === active ? ' current' : '');
-      b.innerHTML = avatarSvg(nm) + nm;
+      b.innerHTML = avatarSvg(nm); b.append(document.createTextNode(nm));
       b.addEventListener('click', function () {
         if (pvp.stage === 1) pvp.prof1 = nm; else pvp.prof2 = nm;
         (pvp.stage === 1 ? pvp.p1 : pvp.p2).length = 0;
@@ -17491,7 +17530,14 @@ function landscape(stage,w){
   var manageMode = false;
   var renameTarget = null;
   var deleteArmed = null;
+  function resetTransferDisplay() {
+    document.getElementById('qrBox').textContent = '';
+    var hint = document.getElementById('qrHint');
+    hint.hidden = true;
+    hint.textContent = 'Point the other device’s camera at this code and open the link.';
+  }
   function refreshProfile() {
+    resetTransferDisplay();
     var cards = document.getElementById('whoCards');
     var entry = document.getElementById('nameEntry');
     var port = document.getElementById('portPanel');
@@ -17501,8 +17547,11 @@ function landscape(stage,w){
     names.forEach(function (nm) {
       var c = document.createElement('button');
       c.className = 'whocard';
-      c.innerHTML = avatarSvg(nm) + nm;
-      if (manageMode) {
+      c.innerHTML = avatarSvg(nm); c.append(document.createTextNode(nm));
+      if (all.cloud && all.cloud[nm] && !manageMode) c.append(' · Cloud');
+      if (manageMode && all.cloud && all.cloud[nm]) {
+        c.append(' · Disconnect in Cloud saves to edit');
+      } else if (manageMode) {
         var row = document.createElement('div');
         row.style.marginTop = '6px';
         var rn = document.createElement('span');
@@ -17523,6 +17572,7 @@ function landscape(stage,w){
           if (deleteArmed !== nm) { deleteArmed = nm; refreshProfile(); return; }
           var a2 = loadAll();
           if (!a2 || !a2.profiles) { showSaveWarn('😟 Could not read the saved games — ask a grown-up.'); return; }
+          if (a2.cloud && a2.cloud[nm]) return;
           delete a2.profiles[nm];
           if (a2.current === nm) a2.current = Object.keys(a2.profiles)[0] || '';
           saveAll(a2);
@@ -17564,12 +17614,13 @@ function landscape(stage,w){
   });
   tappable(document.getElementById('nameBtn'), function () {
     var v = document.getElementById('nameInput').value.trim();
-    if (!v) return;
+    if (!v || Object.prototype.hasOwnProperty.call(Object.prototype,v)) return;
     document.getElementById('nameInput').value = '';
     if (renameTarget && v !== renameTarget) {
       var all = loadAll();
       if (!all || !all.profiles) { showSaveWarn('😟 Could not read the saved games — ask a grown-up.'); return; }
       if (all.profiles[v]) { document.getElementById('nameInput').placeholder = 'There is already a player called ' + v + '!'; return; }
+      if (all.cloud && all.cloud[renameTarget]) return;
       all.profiles[v] = all.profiles[renameTarget];
       all.profiles[v].name = v;
       delete all.profiles[renameTarget];
@@ -17586,12 +17637,23 @@ function landscape(stage,w){
     goTo('screen-hub');
   });
   var SITE_URL = 'https://rwellhausen.github.io/attack-of-the-blobs/';
+  // Both import paths keep any existing player and give the copy a fresh name.
+  function storeIncomingProfile(all, imp) {
+    var base = imp.name || 'Player 1', name = base, suffix = 2;
+    while (all.profiles[name]) name = base + ' ' + suffix++;
+    imp.name = name;
+    all.profiles[name] = imp;
+    all.current = name;
+    return saveAll(all) ? name : null;
+  }
   function compactSave() {
     var s = currentSaveObj();
-    Object.keys(s.worlds || {}).forEach(function (w) { if (s.worlds[w]) s.worlds[w].enemyTeam = []; });
+    s.worlds = Object.assign({}, s.worlds);
+    Object.keys(s.worlds || {}).forEach(function (w) { if (s.worlds[w]) s.worlds[w] = Object.assign({}, s.worlds[w], { enemyTeam: [] }); });
     return s;
   }
   tappable(document.getElementById('qrBtn'), function () {
+    resetTransferDisplay();
     if (!playerName) {
       var qh0 = document.getElementById('qrHint');
       qh0.hidden = false;
@@ -17609,10 +17671,11 @@ function landscape(stage,w){
       document.getElementById('qrBox').firstChild.style.height = 'auto';
       document.getElementById('qrHint').hidden = false;
     } catch (e) {
-      var qh = document.getElementById('qrHint'); qh.hidden = false; qh.textContent = '❌ Could not make the QR code: ' + e.message;
+      var qh = document.getElementById('qrHint'); qh.hidden = false; qh.textContent = 'This game may be too big for a QR code. Tap “Copy my game code” and paste it into “Move my game here” on the other device.';
     }
   });
   tappable(document.getElementById('copySaveBtn'), function () {
+    resetTransferDisplay();
     var qh = document.getElementById('qrHint');
     if (!playerName) { qh.hidden = false; qh.textContent = 'Tap PLAY and pick your player first — then come back here to move their game!'; return; }
     saveGame();
@@ -17634,16 +17697,8 @@ function landscape(stage,w){
       var imp = JSON.parse(decodeURIComponent(escape(atob(raw))));
       if (!imp || imp.v !== 2) throw new Error('bad');
       var all = loadAll() || { profiles: {} };
-      var iname = imp.name || 'Player 1';
-      if (all.profiles[iname]) {                 // same name already here: keep both
-        var n2 = 2;
-        while (all.profiles[iname + ' ' + n2]) n2++;
-        iname = iname + ' ' + n2;
-        imp.name = iname;
-      }
-      all.profiles[iname] = imp;
-      all.current = iname;
-      saveAll(all);
+      var iname = storeIncomingProfile(all, imp);
+      if (!iname) return;
       playerName = iname;
       applyState(imp);
       saveGame();
@@ -17917,6 +17972,369 @@ function landscape(stage,w){
     }, bubbleDelay);
   }
 
+// BEGIN FAMILY SYNC
+// Family saves. Keep credentials outside transferable player snapshots.
+var familyCloud = (function(){
+ const endpoint='https://blob-family-saves.attackoftheblobs.workers.dev/v1'
+ const $=id=>document.getElementById(id), dialog=$('familyDialog'), box=$('familyBody')
+ const states=new Map(), jobs=new Map(), timers=new Map()
+ const own=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)
+ const link=(all,n)=>own(all?.cloud,n)?all.cloud[n]:null
+ const json=JSON.stringify,copy=o=>JSON.parse(json(o))
+ const supported=!SANDBOX&&location.protocol==='https:'&&!!window.crypto?.subtle
+ const safe=()=>['screen-home','screen-who','screen-hub'].includes(current())
+ const enc=new TextEncoder(),decode=new TextDecoder()
+ const hex=a=>Array.from(new Uint8Array(a),v=>v.toString(16).padStart(2,'0')).join('')
+ const random=()=>hex(crypto.getRandomValues(new Uint8Array(32)))
+ const digest=async s=>hex(await crypto.subtle.digest('SHA-256',enc.encode(s)))
+ const aes=k=>crypto.subtle.importKey('raw',Uint8Array.from(k.match(/../g),v=>parseInt(v,16)),'AES-GCM',false,['encrypt','decrypt'])
+ async function seal(k,value,context){
+   const iv=crypto.getRandomValues(new Uint8Array(12))
+   const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(context)},await aes(k),enc.encode(json(value)))
+   return btoa(String.fromCharCode(...iv,...new Uint8Array(data)))
+ }
+ async function unseal(k,data,context){
+   const raw=Uint8Array.from(atob(data),v=>v.charCodeAt(0))
+   return JSON.parse(decode.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12),additionalData:enc.encode(context)},await aes(k),raw.slice(12))))
+ }
+ async function api(token,op,data={}){
+   const controller=new AbortController(),tid=setTimeout(()=>controller.abort(),12000)
+   try{
+    const r=await fetch(endpoint,{method:'POST',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal,headers:{'Content-Type':'text/plain'},body:json({op,token,...data})})
+    if(!r.ok)throw Object.assign(Error('Request failed'),{status:r.status})
+    return await r.json()
+   }finally{clearTimeout(tid)}
+ }
+ function checkpoint(s){
+   // A visit to another map or a new random enemy is not earned progress.
+   const value=copy(s)
+   delete value.name;delete value.pops;delete value.cur
+   for(const w of Object.values(value.worlds||{}))if(w)delete w.enemyTeam
+   return json(value)
+ }
+ function summary(s){
+   const levels=Object.values(s.worlds||{}).reduce((n,w)=>n+(w?.gold?.length||0),0)
+   const coins=['coins','coinsF','coinsS','coinsU','coinsC','coinsSp'].reduce((n,k)=>n+(s[k]||0),0)
+   return levels+' levels won · '+coins+' coins · '+(s.armor||[]).length+' armor sets'
+ }
+ function valid(s){
+   if(!s||s.v!==2||typeof s.name!=='string'||!s.name.trim()||!own(WCONF,s.cur)||!s.worlds?.[s.cur]||!Array.isArray(s.worlds[s.cur].team))throw Error('Invalid save')
+   return s
+ }
+ function persist(all){if(!saveAll(all))throw Error('Storage full')}
+ function addCopy(all,s,name){
+   let nm=name,i=2
+   while(all.profiles[nm])nm=name+' '+i++
+   all.profiles[nm]={...copy(s),name:nm}
+   return nm
+ }
+ let observed,observedName
+ function remember(n,s){observedName=n;observed=s&&checkpoint(s)}
+ function blocked(all,n,s){
+   if(!supported||!link(all,n)||observedName!==n||!observed||observed===checkpoint(all.profiles[n]))return false
+   if(checkpoint(s)!==observed&&checkpoint(s)!==checkpoint(all.profiles[n])){
+    const nm=addCopy(all,s,n+' tab')
+    if(saveAll(all))showSaveWarn('Another tab changed this game. Your separate progress is under '+nm+'. Reload to pick a player.')
+   }else showSaveWarn('Another tab updated this player. Reload to continue.')
+   return true
+ }
+ function status(n,t){
+   states.set(n,t)
+   if(n===playerName){
+    $('familyHub').textContent='Cloud saves · '+t
+    if($('familyStatus'))$('familyStatus').textContent=t
+   }
+ }
+ function tick(n,delay=350){
+   if(!supported||!n||!link(loadAll(),n))return
+   clearTimeout(timers.get(n))
+   timers.set(n,setTimeout(()=>sync(n),delay))
+ }
+ function changed(n,all){
+   const l=link(all,n)
+   if(!supported||!l)return
+   if(l.conflict){status(n,'Two saves · choose');return}
+   if(checkpoint(all.profiles[n])!==l.base||l.pending){status(n,'Saved here · syncing');tick(n)}
+ }
+ function screen(id){
+   if(!supported)return
+   const all=loadAll()
+   if(id==='screen-hub'){
+    const n=playerName
+    $('familyHub').textContent='Cloud saves'
+    if(link(all,n)){status(n,states.get(n)||'Checking…');tick(n,0)}
+   }
+   if(id==='screen-who')for(const n of Object.keys(all?.cloud||{}))tick(n,0)
+ }
+ function activate(n,s){
+   if(n!==playerName){refreshProfile();return}
+   playerName=n;applyState(copy(s));remember(n,s)
+ }
+ async function readSnapshot(l,row){
+   return valid(await unseal(l.key,row.body,'save:'+row.rev))
+ }
+ function latest(n,l){
+   const all=loadAll(),now=link(all,n)
+   if(!now||now.token!==l.token||now.rev!==l.rev||!own(all.profiles,n))return null
+   return {all,now,s:all.profiles[n]}
+ }
+ async function run(n){
+   let all=loadAll(),l=link(all,n)
+   if(!l||!own(all.profiles,n)||saveBroken)return
+   if(l.conflict){status(n,'Two saves · choose');return}
+   let s=all.profiles[n]
+   if(!l.pending&&checkpoint(s)!==l.base){
+    l.pending={event:crypto.randomUUID(),s:copy(s)}
+    persist(all)
+   }
+   if(l.pending){
+    const p=l.pending
+    status(n,'Saving…')
+    try{
+     const body=await seal(l.key,p.s,'save:'+(l.rev+1))
+     const result=await api(l.token,'save',{rev:l.rev,event:p.event,body})
+     const cur=latest(n,l)
+     if(!cur||cur.now.pending?.event!==p.event)return
+     cur.now.rev=result.rev;cur.now.base=checkpoint(p.s);delete cur.now.pending
+     persist(cur.all)
+     if(checkpoint(cur.s)!==cur.now.base){tick(n);return}
+     status(n,'Saved');return
+    }catch(e){if(e.status!==409)throw e}
+   }
+   const row=await api(l.token,'read',{rev:l.rev})
+   if(row.rev===l.rev){const c=latest(n,l);if(c&&!c.now.pending&&checkpoint(c.s)===c.now.base)status(n,'Saved');return}
+   const remote=await readSnapshot(l,row)
+   const cur=latest(n,l)
+   if(!cur)return
+   const local=checkpoint(cur.s),other=checkpoint(remote)
+   if(local!==cur.now.base&&local!==other){
+    cur.now.conflict=true;persist(cur.all);status(n,'Two saves · choose');return
+   }
+   if(local!==other&&n===playerName&&(!safe()||dialog.open&&$('familyInput'))){status(n,'Update at home');return}
+   if(local!==other){
+    cur.now.previous=cur.s
+    cur.all.profiles[n]={...remote,name:n,pops:Math.max(remote.pops||0,cur.s.pops||0)}
+   }
+   cur.now.rev=row.rev;cur.now.base=other;delete cur.now.pending
+   persist(cur.all)
+   if(local!==other)activate(n,cur.all.profiles[n])
+   status(n,'Saved')
+ }
+ function sync(n){
+   if(!supported||!n)return Promise.resolve()
+   if(jobs.has(n))return jobs.get(n)
+   const job=run(n).catch(e=>status(n,e.status===403?'Link stopped · saved here':'Saved here · retrying')).finally(()=>{
+    jobs.delete(n)
+    const a=loadAll(),l=link(a,n)
+    if(l&&!l.conflict&&!l.pending&&a.profiles[n]&&checkpoint(a.profiles[n])!==l.base&&!saveBroken)tick(n,3000)
+   })
+   jobs.set(n,job);return job
+ }
+ let view=0
+ function node(tag,t,id){
+   const el=document.createElement(tag);el.textContent=t
+   if(id)el.id=id
+   box.append(el);return el
+ }
+ function start(title){
+   view++;box.replaceChildren();node('h2',title);dialog.scrollTop=0
+   if(!dialog.open)dialog.showModal()
+ }
+ const para=t=>node('p',t)
+ function action(label,fn,id){
+   const b=node('button',label,id)
+   b.onclick=async()=>{
+    if(b.disabled)return
+    const step=view
+    b.disabled=true;$('familyError')?.remove()
+    try{await fn(step)}catch(e){
+     if(step===view)node('p',e.message.startsWith('Tip:')?e.message.slice(4):e.status===403?'Check the code. It may be expired or already used.':'Couldn’t finish. Check your connection and free space. Your local games are still here.','familyError').setAttribute('role','alert')
+    }finally{b.disabled=false}
+   }
+   return b
+ }
+ function input(label){
+   const el=node('input','','familyInput')
+   el.placeholder=label;el.setAttribute('aria-label',label);el.autocomplete='off';el.spellcheck=false;el.maxLength=64
+   return ()=>{const code=el.value.toUpperCase().replace(/[\s-]/g,'')
+    if(!/^[A-HJ-NP-Z2-9]{20}$/.test(code))throw Error('Tip: Enter all 20 letters and numbers.')
+    return code}
+ }
+ function join(){
+   start('Link this device')
+   para('Use your recovery code, or pick your player on the other device. Open Cloud saves and tap Link another device.')
+   const get=input('One-time link code')
+   action('Find my game',async step=>{
+    const code=get(),token=random()
+    const row=await api(token,'claim',{ticket:await digest('ticket'+code)})
+    const key=await unseal(await digest('wrap'+code),row.bundle,'invite')
+    const latestRow=await api(token,'read'),s=await readSnapshot({key},latestRow)
+    if(step!==view)return
+    start('Add '+s.name+'?')
+    para('Cloud game · '+summary(s))
+    const prior=loadAll()?.profiles?.[s.name]
+    if(prior)para('Already here · '+summary(prior)+'. Both will stay. The linked copy gets a number.')
+    else para('Other players on this device stay as they are.')
+    action('Add linked player',()=>{
+     const all=loadAll()||{profiles:{}}
+     if(Object.values(all.cloud||{}).some(l=>l.key===key))throw Error('Tip: This player is already linked on this device.')
+     const n=addCopy(all,s,s.name)
+     all.cloud||={};all.cloud[n]={key,token,rev:latestRow.rev,base:checkpoint(s),initial:copy(s)}
+     all.current=n;persist(all);playerName=n;activate(n,all.profiles[n]);dialog.close();goTo('screen-hub')
+    },'familyAdd')
+   },'familyFind')
+ }
+ function create(n){
+   start('Cloud saves for '+n)
+   const all=loadAll(),s=all?.profiles?.[n]
+   if(!s){para('Choose a player first.');return}
+   para(summary(s))
+   para('Start once, on the device with your favorite save. A backup stays here. Already set up? Use Link this device on the player screen instead.')
+   para('Ask a grown-up for Aunt Rachel’s setup code. Anyone using this browser can play or link this player.')
+   const get=input('Family setup code');$('familyInput').type='password';$('familyInput').autocomplete='new-password'
+   action('Turn on cloud saves',async step=>{
+    const family=get(),token=random(),key=random()
+    if(link(loadAll(),n)||playerName!==n||saveBroken)throw Error('Tip: Reopen your player first.')
+    const snap=valid(copy(s.v===2?s:currentSaveObj()))
+    const body=await seal(key,snap,'save:1')
+    await api(token,'create',{family,event:crypto.randomUUID(),body})
+    const a=loadAll()
+    if(!a?.profiles[n]||link(a,n))throw Error('Tip: Reopen your player first.')
+    if(s.v!==2)a.profiles[n]=copy(snap)
+    a.cloud||={};a.cloud[n]={key,token,rev:1,base:checkpoint(snap),initial:snap}
+    persist(a);status(n,'Saved');changed(n,a)
+    if(view===step)manage(n)
+   },'familyCreate')
+ }
+ async function issue(n,l,step,recovery=false){
+   await sync(n)
+   const a=loadAll(),v=link(a,n)
+   if(!v||v.token!==l.token||v.pending||v.conflict||checkpoint(a.profiles[n])!==v.base)throw Error('Tip: Sync this game first.')
+   const code=Array.from(crypto.getRandomValues(new Uint8Array(20)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('')
+   const bundle=await seal(await digest('wrap'+code),l.key,'invite')
+   const issued=await api(l.token,'invite',{recovery,ticket:await digest(await digest('ticket'+code)),bundle})
+   if(view!==step)return
+   start(recovery?'Recovery code':'Link another device')
+   if(!recovery){
+    para('Scan with the other device’s camera, then tap Find my game.')
+    try{
+     const qr=qrcode(0,'L');qr.addData(SITE_URL+'#link='+code);qr.make()
+     const el=node('div','','familyQR')
+     el.innerHTML=qr.createSvgTag({cellSize:5,margin:20})
+     el.firstChild.style.cssText='display:block;width:min(210px,100%);height:auto;margin:auto'
+    }catch{}
+   }
+   para((recovery?'To recover, open the game. ':'No camera? ')+'Tap Play, then Link this device and enter this code.')
+   node('strong',code.match(/.{5}/g).join('-'),'familyCode')
+   if(recovery)para('Save this privately with a grown-up. Works once through '+new Date(issued.expires).toLocaleDateString()+'. A new recovery code here or revoking this device cancels it.')
+   else para('One use · 10 minutes. Only share with someone who should play as '+n+'.')
+   action('Back',()=>manage(n))
+ }
+ function recovered(n,s){
+   const a=loadAll(),name=addCopy(a,s,n+' backup');persist(a)
+   refreshProfile();start('Backup added')
+   para('Choose '+name+' in Who’s playing. It stays on this device. Your linked game hasn’t changed.')
+ }
+ async function resolve(n,l,step){
+   const row=await api(l.token,'read'),remote=await readSnapshot(l,row)
+   const cur=latest(n,l)
+   if(!cur||step!==view)return
+   start('Two games for '+n)
+   para('Ask a grown-up which game to keep linked. The other becomes a separate player on this device.')
+   function pick(local){
+    const fresh=latest(n,l)
+    if(!fresh||playerName!==n||!safe()||json(fresh.s)!==json(cur.s))throw Error('Tip: Reopen Cloud saves to compare the latest games.')
+    const backup=addCopy(fresh.all,local?remote:fresh.s,n+' backup')
+    if(!local)fresh.all.profiles[n]={...remote,name:n}
+    fresh.now.rev=row.rev;fresh.now.base=checkpoint(remote)
+    delete fresh.now.conflict;delete fresh.now.pending
+    persist(fresh.all);activate(n,fresh.all.profiles[n]);status(n,local?'Syncing…':'Saved');tick(n,0)
+    start('Kept both games');para('The other game is under '+backup+'.')
+   }
+   para('This device · '+summary(cur.s));action('Continue this device’s game',()=>pick(true),'familyLocal')
+   para('Cloud · '+summary(remote));action('Continue the cloud game',()=>pick(false),'familyRemote')
+ }
+ function manage(n){
+   const a=loadAll(),l=link(a,n)
+   if(!l){create(n);return}
+   start(n+' · Cloud saves')
+   node('p',states.get(n)||'Checking…','familyStatus').setAttribute('role','status')
+   if(l.conflict)action('Compare both games',step=>resolve(n,l,step),'familyCompare')
+   else{
+    action('Link another device',step=>issue(n,l,step),'familyIssue')
+    action('Sync now',async step=>{await sync(n);if(step===view)manage(n)},'familySync')
+   }
+   para('Wait for “Saved” before switching devices. Finish the battle first.')
+   action('Backups',async step=>{
+    start('Open a backup')
+    para('Each backup opens as a separate local player. Your current game stays as it is.')
+    action('When linked · '+summary(l.initial),()=>recovered(n,l.initial),'familyOriginal')
+    if(l.previous)action('Before last download · '+summary(l.previous),()=>recovered(n,l.previous))
+    const listView=view,load=para('Checking cloud history…')
+    try{
+     const result=await api(l.token,'history')
+     for(const row of result.rows){
+      const snap=await readSnapshot(l,row)
+      if(view!==listView)return
+      action('#'+row.rev+' · '+new Date(row.created).toLocaleString()+' · '+summary(snap),()=>recovered(n,snap))
+     }
+     load.remove()
+    }catch{load.textContent='Cloud history unavailable. Try again online.'}
+   },'familyHistory')
+   action('Linked devices',async step=>{
+    const data=await api(l.token,'devices')
+    if(step!==view)return
+    start('Linked devices')
+    para('Removing access stops future sync. The other device keeps its local game.')
+    for(const d of data.rows){
+     const label=new Date(d.created).toLocaleString()+' · '+d.id.slice(0,5)
+     if(d.id===data.id)para('Here · '+label)
+     else action('Stop access · '+label,()=>{
+      start('Stop access?');para('Device linked '+label)
+      action('Stop access',async()=>{await api(l.token,'revoke',{id:d.id});manage(n)},'familyRevoke')
+     },'device-'+d.id)
+    }
+   },'familyDevices')
+   action('Make recovery code',()=>{
+    start('Recovery code')
+    para('Keep this code outside the game in case you lose your devices. Anyone with it can play as '+n+'. This replaces any previous recovery code made here.')
+    action('Make a private code',step=>issue(n,l,step,true),'familyPaper')
+   },'familyRecovery')
+   action('Disconnect here',()=>{
+    start('Keep this game offline?')
+    para('Your game stays here. Link another device first if you want to keep access to cloud backups. This device will stop syncing.')
+    action('Keep a local copy and disconnect',()=>{
+     const fresh=loadAll(),v=link(fresh,n)
+     if(!v||v.token!==l.token)return
+     addCopy(fresh,v.initial,n+' original')
+     delete fresh.cloud[n];persist(fresh);refreshProfile();screen(current());dialog.close()
+    },'familyDisconnect')
+   },'familyUnlink')
+ }
+ $('familyClose').onclick=()=>dialog.close()
+ dialog.onclose=()=>{view++;box.replaceChildren()}
+ $('familyJoin').hidden=$('familyHub').hidden=!supported
+ $('familyJoin').onclick=join
+ $('familyHub').onclick=()=>manage(playerName)
+ function resume(){
+  if(!supported||document.hidden)return
+  const a=loadAll()
+  for(const n of Object.keys(a?.cloud||{}))if(n===playerName||a.cloud[n].pending||checkpoint(a.profiles[n])!==a.cloud[n].base)sync(n)
+ }
+ if(supported){
+  const scanned=location.hash.match(/^#link=([A-HJ-NP-Z2-9]{20})$/)
+  if(scanned){
+   history.replaceState(null,'',location.pathname)
+   setTimeout(()=>{goTo('screen-who');join();$('familyInput').value=scanned[1]},0)
+  }
+  window.addEventListener('online',resume);window.addEventListener('focus',resume)
+  document.addEventListener('visibilitychange',resume);setInterval(resume,60000)
+  setTimeout(resume,0)
+ }
+ return {remember,blocked,changed,screen,link,sync}
+})()
+;
+// END FAMILY SYNC
   // --- restore saved games on startup (profile system) ---
   (function () {
     var all = loadAll();
@@ -17934,24 +18352,11 @@ function landscape(stage,w){
       if (saveBroken) showSaveWarn('😟 The saved games on this device could not be read. The old file was kept — ask a grown-up.');
       else saveAll(all);
     }
-    // sweep ghost profiles (no progress, no coins, placeholder names)
-    Object.keys(all.profiles).forEach(function (nm) {
-      var p = all.profiles[nm] || {};
-      var w = p.worlds || {};
-      var hasStuff = (p.coins || 0) > 0 || (p.coinsF || 0) > 0 || (p.coinsS || 0) > 0 || (p.coinsU || 0) > 0 || (p.coinsC || 0) > 0 || (p.coinsSp || 0) > 0 || (p.accs || []).length || (p.armor || []).length ||
-        Object.keys(w).some(function (k) { return ((w[k] || {}).gold || []).length || ((w[k] || {}).team || []).length; });
-      if (!hasStuff && nm === 'Player 1') {
-        delete all.profiles[nm];
-        if (all.current === nm) all.current = Object.keys(all.profiles)[0] || '';
-      }
-    });
-    saveAll(all);
+    if (saveBroken) { refreshProfile(); return; }
     if (window.__pendingImport) {
       var imp = window.__pendingImport;
-      var iname = imp.name || 'Player 1';
-      all.profiles[iname] = imp;
-      all.current = iname;
-      saveAll(all);
+      var iname = storeIncomingProfile(all, imp);
+      if (!iname) return;
       playerName = iname;
       applyState(imp);
       saveGame();
