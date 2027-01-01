@@ -525,6 +525,30 @@
 #familyDialog #familyIssue{background:#ffda78}
 #familyDialog #familyManual:not([open]) #familyFind{display:none}
 #familyDialog #familyQR{background:white;border-radius:14px;padding:4px}
+#whoCards .whocard small{font-size:17px;font-weight:750;line-height:1.35;margin:3px 0}
+#whoCards .whocard span{font-size:23px;line-height:1.2;overflow-wrap:anywhere}
+#whoCards .sharedGame,#whoCards .oldGame{width:min(100%,420px);display:grid;grid-template-columns:25% 1fr;align-items:center;justify-items:center;gap:2px 6px;padding:13px 14px}
+#whoCards .sharedGame{background:#c2f4dd;box-shadow:0 4px #271e40}
+#whoCards .sharedGame>svg,#whoCards .oldGame>svg{grid-row:1/4;max-height:96px;margin:0}
+#whoCards .sharedGame strong,#whoCards .oldGame strong{margin:0;font-size:16px;line-height:1.3}
+#whoCards .sharedGame strong{background:#215944;color:white;padding:4px 14px}
+#whoCards .oldGame{background:#f6f3ec;border:2px dashed #655b78;box-shadow:none}
+#whoCards .oldGame strong{background:none;color:#594968;padding:0}
+#whoCards:has(.sharedGame){max-width:460px;gap:18px}
+#whoCards:has(.sharedGame) .whocard:not(.addcard){width:min(100%,420px)}
+#morePlayers{margin:20px auto 0;text-align:center}
+#morePlayers .addcard{margin-bottom:12px}
+#morePlayers summary{cursor:pointer;font-weight:700;padding:12px;color:#514465}
+#screen-who.simplePicker:not(:has(#morePlayers[open])) :is(.addcard,#familyJoin,#manageBtn,#oldCopy){display:none}
+#familyDialog #scanReminder{font-size:18px}
+#familyDialog #scanScore{font-size:20px;margin:4px auto 12px}
+#familyDialog #scanOld{background:#eae4f5;border-radius:14px;padding:8px}
+#familyDialog #familyPlay{background:white}
+#familyDialog #familyAdd:focus-visible{outline:3px solid #2b7066}
+@media(max-width:700px){
+ #whoCards .whocard:not(.sharedGame):not(.oldGame):not(.addcard){width:min(100%,420px);display:flex;flex-direction:column;align-items:center}
+ #whoCards .whocard:not(.sharedGame):not(.oldGame)>svg{height:70px;margin:0}
+}
 </style></head>
 <body>
 <dialog id="familyDialog" aria-label="Cloud saves">
@@ -594,7 +618,7 @@
   <path d="M 205 295 q 55 52 110 0 q -12 40 -55 40 q -43 0 -55 -40 Z" fill="#ffffff" class="outline mid"/>
 
 </svg></div><p class="inventor-caption">William <span>the inventor of every blob</span></p></div>
-    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 14:28</p>
+    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 14:34</p>
     <p class="note" style="font-size:0.95rem;opacity:0.65;margin-top:4px">© 2026 William · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-NC 4.0</a></p>
 </div>
 
@@ -602,6 +626,7 @@
   <h2 class="world" id="whoTitle">Who’s playing?</h2>
   <p class="note" id="whoInfo">Pick your player to start.</p>
   <div id="whoCards" class="whocards"></div>
+  <details id="morePlayers" hidden><summary>More players &amp; settings</summary></details>
   <div style="text-align:center"><button class="familyBtn" id="familyJoin" hidden>Play here too</button></div>
   <div style="text-align:center"><button class="quietlink" id="familySkip" hidden>Just play here</button></div>
   <p style="text-align:center;margin:10px 0"><button id="manageBtn" class="quietlink">✏️ Edit players</button></p>
@@ -17052,14 +17077,14 @@ function landscape(stage,w){
     names.forEach(function (nm) {
       var b = document.createElement('button');
       b.className = 'whocard' + (nm === active ? ' current' : '');
-      b.innerHTML = avatarSvg(nm); b.append(document.createTextNode(nm));
+      b.innerHTML = avatarSvg(familyCloud.identity(all,nm)); b.append(document.createTextNode(familyCloud.label(all,nm)));
       b.addEventListener('click', function () {
         if (pvp.stage === 1) pvp.prof1 = nm; else pvp.prof2 = nm;
         (pvp.stage === 1 ? pvp.p1 : pvp.p2).length = 0;
         document.querySelectorAll('.pvpcard').forEach(function (c) { c.classList.remove('chosen'); });
         refreshPvpProfRow();
         refreshPvpCards();
-        document.getElementById('pvpPickTitle').textContent = (pvp.stage === 1 ? '🟥 ' : '🟦 ') + nm.toUpperCase();
+        document.getElementById('pvpPickTitle').textContent = (pvp.stage === 1 ? '🟥 ' : '🟦 ') + familyCloud.label(all,nm).toUpperCase();
         document.getElementById('screen-pvp-pick').classList.remove('noname');
         document.getElementById('pvpPortPanel').hidden = true;
       });
@@ -17157,7 +17182,7 @@ function landscape(stage,w){
     });
   }
   function pvpLabel(p) {
-    var n1 = pvp.prof1 || 'Player 1', n2 = pvp.prof2 || 'Player 2';
+    var profiles=loadAll(), n1 = pvp.prof1 ? familyCloud.label(profiles,pvp.prof1) : 'Player 1', n2 = pvp.prof2 ? familyCloud.label(profiles,pvp.prof2) : 'Player 2';
     if (n1 === n2) return p === 1 ? n1 + ' (P1)' : n2 + ' (P2)';
     return p === 1 ? n1 : n2;
   }
@@ -17574,19 +17599,31 @@ function landscape(stage,w){
     var port = document.getElementById('portPanel');
     var all = loadAll() || { profiles: {} };
     var names = Object.keys(all.profiles);
+    function rank(key){return all.cloud?.[key]?0:familyCloud?.oldGame(all,key)?2:1}
+    if(familyCloud)names.sort(function(a,b){return rank(a)-rank(b)});
     document.getElementById('watchIntro').hidden=!names.length;
     cards.innerHTML = '';
     names.forEach(function (nm) {
       var c = document.createElement('button');
       c.className = 'whocard';
-      c.innerHTML = avatarSvg(nm); c.append(document.createTextNode(nm));
+      const display=familyCloud?familyCloud.identity(all,nm):nm
+      const old=familyCloud&&familyCloud.oldGame(all,nm)
+      const shared=!!all.cloud?.[nm]
+      if(shared)c.classList.add('sharedGame')
+      if(old)c.classList.add('oldGame')
+      c.innerHTML=avatarSvg(display)
+      const title=document.createElement('span')
+      title.textContent=display
+      c.append(title)
+      if(shared||old){
+        const mark=document.createElement('strong')
+        mark.textContent=shared?'All devices':'Old game — only on this device'
+        c.prepend(mark)
+      }
       if (!manageMode && familyCloud) {
         const stats=document.createElement('small')
-        stats.textContent=familyCloud.summary(all.profiles[nm]).split(' · ').slice(0,2).join(' · ')
+        stats.textContent=familyCloud.score(...familyCloud.totals(all.profiles[nm]))
         c.append(stats)
-        if(all.cloud && all.cloud[nm]){
-         const mark=document.createElement('strong');mark.textContent='Cloud saves';c.append(mark)
-        }
       }
       if (manageMode && all.cloud && all.cloud[nm]) {
         c.append(' · Disconnect in Cloud saves to edit');
@@ -17625,7 +17662,7 @@ function landscape(stage,w){
       } else {
         c.addEventListener('click', function () {
           if (nm !== playerName) switchProfile(nm);
-          document.getElementById('hubGreeting').textContent = 'Hi, ' + nm + '! What are we doing today?';
+          document.getElementById('hubGreeting').textContent = 'Hi, ' + familyCloud.label(all,nm) + '! What are we doing today?';
           goTo('screen-hub');
           if(familyCloud)familyCloud.selected(nm);
         });
@@ -17641,7 +17678,7 @@ function landscape(stage,w){
     entry.hidden = names.length > 0;
     port.hidden = true;
     if(familyCloud)familyCloud.picker(names);
-    document.getElementById('hubGreeting').textContent = playerName ? 'Hi, ' + playerName + '! What are we doing today?' : 'Hi!';
+    document.getElementById('hubGreeting').textContent = playerName ? 'Hi, ' + (familyCloud?familyCloud.label(all,playerName):playerName) + '! What are we doing today?' : 'Hi!';
   }
   tappable(document.getElementById('manageBtn'), function () {
     manageMode = !manageMode;
@@ -17670,7 +17707,7 @@ function landscape(stage,w){
     }
     renameTarget = null;
     switchProfile(v);
-    document.getElementById('hubGreeting').textContent = 'Hi, ' + v + '! What are we doing today?';
+    document.getElementById('hubGreeting').textContent = 'Hi, ' + familyCloud.label(loadAll(),v) + '! What are we doing today?';
     goTo('screen-hub');
   });
   var SITE_URL = 'https://rwellhausen.github.io/attack-of-the-blobs/';
@@ -18051,10 +18088,21 @@ var familyCloud = (function(){
    for(const w of Object.values(value.worlds||{}))if(w)delete w.enemyTeam
    return json(value)
  }
- function summary(s){
+ // Local keys may have a numeric suffix. Never rename or move a player's stored data.
+ function identity(all,n){return link(all,n)?.initial?.name||n}
+ function oldGame(all,n){return !link(all,n)&&Object.keys(all?.cloud||{}).some(k=>identity(all,k)===n)}
+ function label(all,n){return oldGame(all,n)?n+' (old game)':identity(all,n)}
+ function totals(s){
    const levels=Object.values(s.worlds||{}).reduce((n,w)=>n+(w?.gold?.length||0),0)
    const coins=['coins','coinsF','coinsS','coinsU','coinsC','coinsSp'].reduce((n,k)=>n+(s[k]||0),0)
-   return levels+' levels won · '+coins+' coins · '+(s.armor||[]).length+' armor sets'
+   return [levels,coins]
+ }
+ function score(levels,coins){
+   return levels+(+levels===1?' level won':' levels won')+' · '+coins+(+coins===1?' coin':' coins')
+ }
+ function summary(s){
+   const armor=(s.armor||[]).length
+   return score(...totals(s))+' · '+armor+(armor===1?' armor set':' armor sets')
  }
  function valid(s){
    if(!s||s.v!==2||typeof s.name!=='string'||!s.name.trim()||!own(WCONF,s.cur)||!s.worlds?.[s.cur]||!Array.isArray(s.worlds[s.cur].team))throw Error('Invalid save')
@@ -18131,7 +18179,7 @@ var familyCloud = (function(){
     const p=l.pending
     status(n,'Saving…')
     try{
-     const body=await seal(l.key,p.s,'save:'+(l.rev+1))
+     const body=await seal(l.key,{...p.s,name:identity(all,n)},'save:'+(l.rev+1))
      const result=await api(l.token,'save',{rev:l.rev,event:p.event,body})
      const cur=latest(n,l)
      if(!cur||cur.now.pending?.event!==p.event)return
@@ -18201,7 +18249,7 @@ var familyCloud = (function(){
     if(!/^[A-HJ-NP-Z2-9]{20}$/.test(code))throw Error('Tip: Enter all 20 letters and numbers.')
     return code}
  }
- function join(scannedCode='',label=''){
+ function join(scannedCode='',label='',progress=''){
    const scanned=!!scannedCode
    start(scanned?'Is this you?':'Play here too')
    let get
@@ -18210,8 +18258,12 @@ var familyCloud = (function(){
      node('div','','familyBadge').innerHTML=avatarSvg(label)
      node('strong',label,'familyName')
     }
-    para('Progress will save on both devices.')
-    if(label&&own(loadAll()?.profiles,label))para('Both games with this name will stay.')
+    if(progress)node('p',progress,'scanScore')
+    const here=loadAll()
+    if(label&&own(here?.profiles,label)&&!link(here,label)){
+      node('p','Pick '+label+' under “All devices” next time.','scanReminder')
+      node('p','Old game · '+score(...totals(here.profiles[label]))+' · stays on this device','scanOld')
+    }else para('Your game will save on both devices.')
     get=()=>scannedCode
    }else{
     para('On the device with your game, pick your name and tap Show QR code.')
@@ -18246,7 +18298,7 @@ var familyCloud = (function(){
       l.token=token;persist(local)
      }
      if(step!==view)return
-     start('Already here');para('Pick '+existing[0]+' to play.');return
+     start('Already here');para('Pick '+identity(loadAll(),existing[0])+' under All devices to play.');return
     }
     const add=()=>{
      const all=loadAll()||{profiles:{}}
@@ -18261,7 +18313,7 @@ var familyCloud = (function(){
     if(own(loadAll()?.profiles,s.name))para('We’ll keep both games.')
     action('Play here',add,'familyAdd')
    },scanned?'familyAdd':'familyFind')
-   if(!scanned)$('familyManual').append(go)
+   if(!scanned)$('familyManual').append(go);else go.focus({preventScroll:true})
  }
  function create(n){
    start('Use this game?')
@@ -18298,15 +18350,16 @@ var familyCloud = (function(){
    await sync(n)
    const a=loadAll(),v=link(a,n)
    if(!v||v.token!==l.token||v.pending||v.conflict||checkpoint(a.profiles[n])!==v.base)throw Error('Tip: Sync this game first.')
+   const display=identity(a,n)
    const code=Array.from(crypto.getRandomValues(new Uint8Array(20)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('')
    const bundle=await seal(await digest('wrap'+code),l.key,'invite')
    const issued=await api(l.token,'invite',{recovery,ticket:await digest(await digest('ticket'+code)),bundle})
    if(view!==step)return
-   start(recovery?'Recovery code':n+'’s game')
+   start(recovery?'Recovery code':display+'’s game')
    if(!recovery){
     para('Scan with the other device’s camera. Tap Play here.')
     try{
-     const qr=qrcode(0,'L');qr.addData(SITE_URL+'#link='+code+'&player='+encodeURIComponent(n));qr.make()
+     const qr=qrcode(0,'L');qr.addData(SITE_URL+'#link='+code+'&player='+encodeURIComponent(display)+'&score='+totals(a.profiles[n]).join('-'));qr.make()
      const el=node('div','','familyQR')
      el.innerHTML=qr.createSvgTag({cellSize:5,margin:20})
      el.firstChild.style.cssText='display:block;width:min(268px,100%);height:auto;margin:auto'
@@ -18330,7 +18383,7 @@ var familyCloud = (function(){
    const row=await api(l.token,'read'),remote=await readSnapshot(l,row)
    const cur=latest(n,l)
    if(!cur||step!==view)return
-   start('Two games for '+n)
+   start('Two games for '+identity(cur.all,n))
    para('Ask a grown-up which game to keep linked. The other becomes a separate player on this device.')
    function pick(local){
     const fresh=latest(n,l)
@@ -18348,16 +18401,17 @@ var familyCloud = (function(){
  function manage(n,first=false){
    const a=loadAll(),l=link(a,n)
    if(!l){create(n);return}
-   start(first?'You’re all set!':n+' · Cloud saves')
-   if(first)para('Next time, just pick '+n+'. Your game saves automatically.')
-   if(first)action('Play now',()=>dialog.close(),'familyPlay')
+   start(first?'Saved here and online!':identity(a,n)+' · Cloud saves')
+   if(first)para('Want to play on your phone or tablet? Show the QR code and scan it with the other device.')
+   
    node('p',states.get(n)||'Checking…','familyStatus').setAttribute('role','status')
    if(l.conflict)action('Compare both games',step=>resolve(n,l,step),'familyCompare')
    else{
     action('Show QR code',step=>issue(n,l,step),'familyIssue')
 
    }
-   para('Finish the battle and wait for “Saved” before switching devices.')
+   if(first)action('Play on this device',()=>dialog.close(),'familyPlay')
+   else para('Finish the battle and wait for “Saved” before switching devices.')
    const tools=node('details','','familyTools')
    tools.append(node('summary','Backups & settings'))
    action('Sync now',async step=>{await sync(n);if(step===view)manage(n)},'familySync')
@@ -18393,7 +18447,7 @@ var familyCloud = (function(){
    },'familyDevices')
    action('Make recovery code',()=>{
     start('Recovery code')
-    para('Keep this code outside the game in case you lose your devices. Anyone with it can play as '+n+'. This replaces any previous recovery code made here.')
+    para('Keep this code outside the game in case you lose your devices. Anyone with it can play as '+identity(a,n)+'. This replaces any previous recovery code made here.')
     action('Make a private code',step=>issue(n,l,step,true),'familyPaper')
    },'familyRecovery')
    action('Disconnect here',()=>{
@@ -18429,7 +18483,7 @@ var familyCloud = (function(){
  }
  if(supported){
   function invitation(){
-   const m=location.hash.match(/^#(link|family)=([A-HJ-NP-Z2-9]{20})(?:&player=([^&]*))?$/)
+   const m=location.hash.match(/^#(link|family)=([A-HJ-NP-Z2-9]{20})(?:&player=([^&]*))?(?:&score=([0-9]{1,8})-([0-9]{1,12}))?$/)
    let label=''
    if(m?.[3])try{label=decodeURIComponent(m[3]).slice(0,100)}catch{}
    if(!m)return
@@ -18439,7 +18493,7 @@ var familyCloud = (function(){
     if(m[1]==='family')setupKey=m[2]
     setupOpen=m[1]==='family'
     manageMode=false;refreshProfile();goTo('screen-who')
-    if(!setupOpen)join(m[2],label)
+    if(!setupOpen)join(m[2],label,m[4]?score(m[4],m[5]):'')
    },0)
   }
   invitation()
@@ -18449,11 +18503,20 @@ var familyCloud = (function(){
   setTimeout(resume,0)
  }
  function picker(names){
+  const linked=!!$('whoCards').querySelector('.sharedGame')
   const special=setupOpen&&supported
   $('screen-who').classList.toggle('familyStart',special)
   $('whoTitle').textContent=special?(names.length?'Which game is yours?':'Where’s your game?'):'Who’s playing?'
   $('whoInfo').textContent=special?(names.length?'Pick the game you want to play on all your devices.':'No players here yet. Open this page in the browser where you usually play.'):(names.length?'Pick your player to start.':'First time here? Choose a name.')
-  $('familyJoin').textContent=special?'My game is on another device':'Play here too'
+  $('familyJoin').textContent=special?'My game is on another device':linked?'Add another cloud player':'Play here too'
+  const extra=$('morePlayers')
+  extra.hidden=special||!linked||manageMode
+  extra.open=false
+  extra.querySelector('.addcard')?.remove()
+  const add=$('whoCards').querySelector('.addcard')
+  if(!extra.hidden&&add)extra.append(add)
+  $('screen-who').classList.toggle('simplePicker',!extra.hidden)
+  if(!special&&linked)$('whoInfo').textContent=manageMode?'Choose a player to edit.':'Choose your game.'
   $('familySkip').hidden=!special
   $('manageBtn').hidden=special||!names.length
   $('oldCopy').hidden=special||manageMode
@@ -18464,7 +18527,7 @@ var familyCloud = (function(){
    if(!setupOpen)return
    setupOpen=false;refreshProfile();manage(n)
  }
- return {remember,blocked,changed,screen,link,sync,picker,selected,summary}
+ return {remember,blocked,changed,screen,link,sync,picker,selected,summary,identity,oldGame,label,score,totals}
 })()
 ;
 // END FAMILY SYNC
