@@ -463,6 +463,11 @@
 #screen-battle .giantAim:after {content:"🎯";position:absolute;right:-.5em;top:0;font-size:clamp(16px,26cqw,26px);pointer-events:none;filter:drop-shadow(0 1px 1px white)}
 #screen-battle #matchNote.giantHint {background:#fff2cd;color:#321e38;border-radius:12px;padding:4px 9px;font-size:clamp(14px,3.6vw,18px);text-wrap:balance}
 </style>
+<style>
+#screen-battle .foe.charging{background:#fff2ac82;outline:3px solid #6b365d;border-radius:38%;box-shadow:0 0 0 6px #ffd654}
+#screen-battle .foe.charging:after{content:"⚡";position:absolute;left:-.6em;top:0;font-size:clamp(15px,27cqw,26px);line-height:1.25;background:#342049;border-radius:50%;border:2px solid #ffda65;pointer-events:none}
+#screen-battle #matchNote.chargeNote{background:#fff1c8;color:#302040;border:2px solid #3b254f;border-radius:12px;padding:4px 8px;line-height:1.2;font-size:clamp(14px,3.6vw,18px);text-wrap:balance}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wheart" viewBox="0 0 100 100"><path d="M 50 88 Q 18 63 12 42 Q 6 25 23 15 Q 39 9 50 25 Q 61 10 77 16 Q 93 25 88 43 Q 81 64 50 88 Z" fill="#ff8fab" stroke="#2b2340" stroke-width="7" stroke-linejoin="round"/><path d="M 24 28 Q 28 20 37 18" fill="none" stroke="#ffd3e0" stroke-width="6" stroke-linecap="round"/></symbol><symbol id="walarm" viewBox="0 0 100 100"><g transform="rotate(9 50 50)"><path d="M 44 16 Q 50 10 57 15 Q 62 20 60 30 L 55 58 Q 54 65 49 65 Q 44 65 43 58 L 40 28 Q 39 20 44 16 Z" fill="#ffb703" stroke="#2b2340" stroke-width="7" stroke-linejoin="round"/><circle cx="50" cy="82" r="9" fill="#ffb703" stroke="#2b2340" stroke-width="7"/></g><path d="M 18 22 L 26 30 M 82 18 L 75 27 M 88 44 L 78 46" fill="none" stroke="#2b2340" stroke-width="5" stroke-linecap="round"/></symbol><symbol id="wstar" viewBox="0 0 100 100"><path d="M 50 8 Q 54 26 62 36 Q 74 38 90 40 Q 78 52 70 60 Q 73 74 76 90 Q 62 82 50 76 Q 38 83 24 90 Q 28 74 30 60 Q 21 51 10 40 Q 26 38 38 36 Q 45 25 50 8 Z" fill="#ffd166" stroke="#2b2340" stroke-width="7" stroke-linejoin="round"/></symbol></svg>
@@ -527,7 +532,7 @@
   <path d="M 205 295 q 55 52 110 0 q -12 40 -55 40 q -43 0 -55 -40 Z" fill="#ffffff" class="outline mid"/>
 
 </svg></div><p class="inventor-caption">William <span>the inventor of every blob</span></p></div>
-    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 13:24</p>
+    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 13:29</p>
     <p class="note" style="font-size:0.95rem;opacity:0.65;margin-top:4px">© 2026 William · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-NC 4.0</a></p>
 </div>
 
@@ -13706,6 +13711,7 @@ var qrcode = function() {
   var backBtn = document.getElementById('backBtn');
   function current() { return screens.filter(function (s) { return !document.getElementById(s).hidden; })[0]; }
   function show(id) {
+    if (id !== 'screen-battle' && rally && battleState !== 'over') rally = null;
     try { if (!fromPop && id !== 'screen-home' && typeof history.pushState === 'function') history.pushState({ s: id }, ''); } catch (e) {}
     screens.forEach(function (s) { document.getElementById(s).hidden = (s !== id); });
     backBtn.hidden = (id === 'screen-home');
@@ -15436,7 +15442,94 @@ function landscape(stage,w){
     document.getElementById('againBtn').hidden = false;
     return true;
   }
+  // One tracker per encounter. Zero-based turns 0,3,6... become 0,3,5,8...
+  // then 0,2,4... as the boss approaches. No clock or reflex requirement.
+  var rally = null;
+  function rallyNote(r, text) {
+    var note = document.getElementById('matchNote');
+    note.classList.add('chargeNote');
+    note.textContent = '⚡ You ' + r.us + ' · Enemy ' + r.them + '  |  ' + text;
+  }
+  function strikeTargets(attackers, defenders) {
+    return defenders.filter(function (d) { return attackers.some(function (a) { return canHitEls(a, d); }); });
+  }
+  function planCharge() {
+    var r = rally;
+    if (!r) return;
+    var mates = aliveMates(), foes = aliveFoes();
+    var choices = strikeTargets(mates, foes), threats = strikeTargets(foes, mates);
+    var t = r.turn++;
+    var due = battleLevel <= 43 ? t % 3 === 0 : battleLevel <= 46 ? (t % 5 === 0 || t % 5 === 3) : t % 2 === 0;
+    if (!choices.length && threats.length && t > 0) {
+      // No player move can do damage. Never require taps just to pass.
+      battleState = 'busy';
+      rallyNote(r, 'No open shot. Your team passes.');
+      setTimeout(function () { if (r === rally) rallyAttack(r); }, 540);
+      return;
+    }
+    if (due && choices.length > 1 && threats.length > 1) {
+      r.mark = choices[Math.floor(Math.random() * choices.length)];
+      r.mark.classList.add('charging');
+      rallyNote(r, 'Hit the ⚡ enemy to stop a second attack!');
+    } else {
+      rallyNote(r, 'If nobody can hit, the higher ⚡ score wins.');
+    }
+  }
+  function resolveCharge(r, hit) {
+    if (!r.mark) return;
+    r.mark.classList.remove('charging');
+    if (hit === r.mark) {
+      r.us++;
+      rallyNote(r, 'Charge stopped! +1 for you.');
+    } else {
+      r.them++;
+      r.bonus = true;
+      rallyNote(r, 'Enemy +1! Two Blobs are at risk.');
+    }
+    r.mark = null;
+  }
+  function rallyAttack(r, previous) {
+    if (r !== rally || battleState === 'over' || current() !== 'screen-battle') return;
+    var foes = aliveFoes();
+    var targets = strikeTargets(foes, aliveMates()).filter(function (m) { return m !== previous; });
+    if (!targets.length) {
+      r.bonus = false;
+      if (!previous) setMsg('No enemy can hit you!');
+      setTimeout(function () { if (r === rally) backToYou(); }, 480);
+      return;
+    }
+    var target = targets[Math.floor(Math.random() * targets.length)];
+    var shooters = foes.filter(function (f) { return canHitEls(f, target); });
+    var shooter = shooters[Math.floor(Math.random() * shooters.length)], fam = shooter.dataset.name;
+    setMsg((previous ? '⚡ Second shot! ' : '⚔️ ') + NAMES[fam].split(' ')[0] + ' attacks ' + NAMES[target.dataset.name].split(' ')[0] + '!');
+    playSound(fam);
+    shoot(shooter, target, PROJ[fam], false, function () {
+      if (r !== rally) return;
+      hitBlob(target, false, function () {
+        if (r !== rally) return;
+        if (!aliveMates().length) { youLose(); rallyNote(r, 'Team out. Try again!'); return; }
+        if (r.bonus) {
+          r.bonus = false;
+          rallyAttack(r, target);
+        } else setTimeout(function () { if (r === rally) backToYou(); }, 400);
+      });
+    });
+  }
+  function settleCharge(r) {
+    if (r.us > r.them) {
+      youWin();
+      rallyNote(r, 'You broke the tie with more charges!');
+    } else {
+      battleState = 'over';
+      fightOverBadge();
+      setMsg(r.them > r.us ? 'Enemy wins on charges!' : '🤝 Stalemate!');
+      rallyNote(r, 'Free retry. No coins lost.');
+      document.getElementById('againBtn').hidden = false;
+    }
+  }
   function startBattle() {
+    rally = null;
+    document.getElementById('matchNote').classList.remove('chargeNote');
     clearAim(); giantReady = false; giantTurn = 0;
     bossMode = (battleLevel === 50);
     document.getElementById('againBtn').hidden = true;   // reroll only allowed after a loss or stalemate
@@ -15471,6 +15564,9 @@ function landscape(stage,w){
     }
     showBattlePoster();
     setFighters();
+    if (battleLevel >= 41 && battleLevel <= 49 && !madRush && !sciFight) {
+      rally = {turn:0, us:0, them:0, mark:null, bonus:false};
+    }
     yourSpan.querySelectorAll('.teammate').forEach(function (m) { m.style.visibility = 'visible'; });
     document.getElementById('battleTitle').textContent = '⚔️ ' + WCONF[curWorld].name + ' — Level ' + battleLevel;
     if (isStalemate()) {
@@ -15480,6 +15576,7 @@ function landscape(stage,w){
       document.getElementById('againBtn').hidden = false;
     } else {
       setMsg('🫵 Tap YOUR blob!', 'left');
+      planCharge();
     }
   }
   function center(el, container) {
@@ -15638,6 +15735,7 @@ function landscape(stage,w){
     if (cb && battleState === 'over' && !madRush && !sciFight && current() === 'screen-battle') cb.style.display = '';
   }
   function youWin() {
+    if (rally) rallyNote(rally, 'All enemies defeated!');
     var first = winLevel(battleLevel);
     setMsg('💥 POOF! Level ' + battleLevel + ' is GOLD! +' + ((curWorld === 'ghard' || curWorld === 'fhard' || curWorld === 'shard' || curWorld === 'uhard') ? (first ? 5 : 2) : (first ? 3 : 1)) + ' ' + CEMOJI[curWorld]);
     battleState = 'over';
@@ -15663,6 +15761,7 @@ function landscape(stage,w){
   function backToYou() {
     if (battleState === 'over') return;
     if (isStalemate()) {
+      if (rally) { settleCharge(rally); return; }
       setMsg('🤝 STALEMATE! Tap "Battle again"!');
       battleState = 'over';
       fightOverBadge();
@@ -15671,6 +15770,7 @@ function landscape(stage,w){
     }
     battleState = 'ready';
     setMsg('🫵 Tap YOUR blob!', 'left');
+    planCharge();
   }
   function cancelClash(aEl, bEl, aFam, bFam, done) {
     shoot(aEl, bEl, PROJ[aFam], true, function () {});
@@ -15911,6 +16011,13 @@ function landscape(stage,w){
     if (!fEl || battleState !== 'selected' || !attacker) return;
     if (fEl.dataset.dead) return;
     var foe = fEl.dataset.name;
+    var round = rally;
+    function respond() {
+      if (round !== rally || !fEl.isConnected) return;
+      if (round) rallyAttack(round);
+      else enemyTurn();
+    }
+    if (round) resolveCharge(round, canHitEls(attackerEl, fEl) ? fEl : null);
     battleState = 'busy';
     attackerEl.classList.remove('selected');
     playSound(attacker);
@@ -15919,16 +16026,18 @@ function landscape(stage,w){
       playSound(foe);
       cancelClash(attackerEl, fEl, attacker, foe, function () {
         setMsg('💥 The attacks cancel out!');
-        setTimeout(enemyTurn, 800);
+        setTimeout(respond, 800);
       });
       return;
     }
     if (canHitEls(attackerEl, fEl)) {
       setMsg(NAMES[attacker].split(' ')[0] + ' attacks!');
       shoot(attackerEl, fEl, PROJ[attacker], false, function () {
+        if (round !== rally || !fEl.isConnected) return;
         hitBlob(fEl, true, function () {
+          if (round !== rally || !fEl.isConnected) return;
           if (!aliveFoes().length) youWin();
-          else setTimeout(enemyTurn, 500);
+          else setTimeout(respond, 500);
         });
       });
     } else {
@@ -15937,7 +16046,7 @@ function landscape(stage,w){
         : 'Bounces off! ' + NAMES[foe].split(' ')[0] + ' has more stars!';
       setMsg(whyNot);
       shoot(attackerEl, fEl, PROJ[attacker], true, function () {
-        setTimeout(enemyTurn, 600);
+        setTimeout(respond, 600);
       });
     }
   });
