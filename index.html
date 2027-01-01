@@ -829,7 +829,7 @@ button.back.holdFight{position:static;background:#9eefd7;font-size:0.95rem;paddi
   <path d="M 205 295 q 55 52 110 0 q -12 40 -55 40 q -43 0 -55 -40 Z" fill="#ffffff" class="outline mid"/>
 
 </svg></div><p class="inventor-caption">William <span>the inventor of every blob</span></p></div>
-    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 17:35</p>
+    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 17:37</p>
     <p class="note" style="font-size:0.95rem;opacity:0.65;margin-top:4px">© 2026 William · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-NC 4.0</a></p>
 </div>
 
@@ -14365,9 +14365,50 @@ function landscape(stage,w){
     el.textContent = text;
     el.hidden = false;
   }
+  // Keep all 490 possible open story levels below the family save size limit.
+  // The per-world name list keeps these numbers independent of roster order.
+  function saveWorlds() {
+    const result = {...worldsData};
+    for(const [world,w] of Object.entries(result)){
+      if(!w?.encounters)continue;
+      const names=[], levels={};
+      function code(b){
+        if(!names.includes(b.fam))names.push(b.fam);
+        return 16*names.indexOf(b.fam)+4*b.star+(b.alive?2:0)+(b.armor?1:0);
+      }
+      for(const [level,f] of Object.entries(w.encounters)){
+        if(!f.us || !f.them){levels[level]=f;continue}
+        const row=[f.us.map(code),f.them.map(code)];
+        if(f.charge){const c=f.charge;row.push([c.turn,c.us,c.them,c.mark])}
+        levels[level]=row;
+      }
+      result[world]={...w,encounters:{names,levels}};
+    }
+    return result;
+  }
+  function loadWorlds(worlds) {
+    const result={...worlds};
+    for(const [world,w] of Object.entries(result)){
+      const packed=w?.encounters;
+      if(!Array.isArray(packed?.names)||!packed.levels)continue; // earlier saves
+      const levels={};
+      function fighter(n){
+        return {fam:packed.names[Math.floor(n/16)],star:Math.floor(n/4)%4,alive:!!(n&2),armor:!!(n&1)};
+      }
+      for(const [level,row] of Object.entries(packed.levels)){
+        if(!Array.isArray(row)){levels[level]=row;continue}
+        const us=row[0].map(fighter),them=row[1].map(fighter);
+        const fight={foes:them.map(b=>b.fam),us,them};
+        if(row[2]){const [turn,us,them,mark]=row[2];fight.charge={turn,us,them,mark}}
+        levels[level]=fight;
+      }
+      result[world]={...w,encounters:levels};
+    }
+    return result;
+  }
   function currentSaveObj() {
     stashWorld();
-    return { v: 2, cur: curWorld, worlds: worldsData, coins: coins, coinsF: coinsF, coinsS: coinsS, coinsU: coinsU, coinsC: coinsC, coinsSp: coinsSp, universalCoins: universalCoins, computerFights:computerFights, sci: sciProgress, rush: rushProgress, hardG: hardGrassy ? 1 : 0, hardF: hardForest ? 1 : 0, hardS: hardSkies ? 1 : 0, hardU: hardUnder ? 1 : 0, king: kingSeen ? 1 : 0, sciDone: (sciDone || sciProgress >= 6) ? 1 : 0, rushDone: (rushDone || rushProgress >= 6) ? 1 : 0, accs: ownedAccs, armor: ownedArmor, equip: equip, name: playerName, pops: popped };
+    return { v: 2, cur: curWorld, worlds: saveWorlds(), coins: coins, coinsF: coinsF, coinsS: coinsS, coinsU: coinsU, coinsC: coinsC, coinsSp: coinsSp, universalCoins: universalCoins, computerFights:computerFights, sci: sciProgress, rush: rushProgress, hardG: hardGrassy ? 1 : 0, hardF: hardForest ? 1 : 0, hardS: hardSkies ? 1 : 0, hardU: hardUnder ? 1 : 0, king: kingSeen ? 1 : 0, sciDone: (sciDone || sciProgress >= 6) ? 1 : 0, rushDone: (rushDone || rushProgress >= 6) ? 1 : 0, accs: ownedAccs, armor: ownedArmor, equip: equip, name: playerName, pops: popped };
   }
   function saveGame() {
     if (!playerName) return;   // no ghost profiles — name first!
@@ -14384,7 +14425,7 @@ function landscape(stage,w){
   }
   function applyState(s) {
     s = s || {};
-    worldsData = (s.worlds && s.v === 2) ? s.worlds : { grassy: null, forest: null, skies: null, underground: null, city: null, solar: null, ghard: null, fhard: null, shard: null, uhard: null };
+    worldsData = (s.worlds && s.v === 2) ? loadWorlds(s.worlds) : { grassy: null, forest: null, skies: null, underground: null, city: null, solar: null, ghard: null, fhard: null, shard: null, uhard: null };
     ['grassy', 'forest', 'skies', 'underground', 'city', 'solar', 'ghard', 'fhard', 'shard', 'uhard'].forEach(function (w) { worldsData[w] = worldsData[w] || { team: [], gold: [], chosen: null, enemyTeam: [] }; });
     curWorld = s.cur || 'grassy';
     var d = worldsData[curWorld];
@@ -14392,6 +14433,17 @@ function landscape(stage,w){
     teamStars = d.stars || {};
     coins = s.coins || 0; coinsF = s.coinsF || 0; coinsS = s.coinsS || 0; coinsU = s.coinsU || 0; coinsC = s.coinsC || 0; coinsSp = s.coinsSp || 0;
     computerFights = s.computerFights || {};
+    // One-time transfer codes only carry the starting and current slots once.
+    if(s.cpuSlots){
+      computerFights={};
+      for(const [format,[round,turn,teams]] of Object.entries(s.cpuSlots)){
+        const original=teams.map(side=>side.map(([fam,star,hat])=>({fam,star,hat,alive:true})));
+        const current=teams.map(side=>side.map(([fam,start,hat,star])=>({fam,star:star||1,hat,alive:!!star})));
+        const match={format,round,turn,teams:current,phase:'fight',armorSlot:format==='fair',i:0,rev:0,
+                     ready:[true,true],winner:null,last:null,votes:[null,null]};
+        computerFights[format]={original,match};
+      }
+    }
     universalCoins = Number.isSafeInteger(s.universalCoins) && s.universalCoins > 0 ? s.universalCoins : 0;
     if (SANDBOX) { coins = Math.max(coins, 1000); coinsF = Math.max(coinsF, 1000); coinsS = Math.max(coinsS, 1000); coinsU = Math.max(coinsU, 1000); coinsC = Math.max(coinsC, 1000); coinsSp = Math.max(coinsSp, 1000); }
     ownedAccs = s.accs || []; ownedArmor = s.armor || []; equip = s.equip || {};
@@ -18082,6 +18134,14 @@ function landscape(stage,w){
   }
   function compactSave() {
     var s = currentSaveObj();
+    for(const [format,{original,match}] of Object.entries(s.computerFights)){
+      const slots=original.map((side,i)=>side.map(({fam,star,hat},j)=>{
+        const b=match.teams[i][j];
+        return [fam,star,hat||'',b.alive?b.star:0];
+      }));
+      (s.cpuSlots ||= {})[format]=[match.round,match.turn,slots];
+    }
+    delete s.computerFights;
     s.worlds = Object.assign({}, s.worlds);
     Object.keys(s.worlds || {}).forEach(function (w) { if (s.worlds[w]) s.worlds[w] = Object.assign({}, s.worlds[w], { enemyTeam: [] }); });
     return s;
