@@ -92,6 +92,9 @@
   .shoptab .tabbal { display:inline; font-size:0.95rem; margin-left:7px; }
   .shoptab.active { background:#ffd166; }
   .pvpcard { width:112px; position:relative; }
+  .shopitem .shopBeats {background:#dff6ee;color:#1e413c;border-radius:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:4px;line-height:1.18;padding:3px 4px;font-size:14px}
+  .shopBeats span {display:inline-flex;align-items:center;gap:2px}
+  .shopBeats svg {width:27px;height:31px;flex:none}
   .shopstamp { position:relative; container-type:inline-size; }
   .dexart { position:relative; container-type:inline-size; }
   #introScene { position:fixed; inset:0; z-index:60; background:#8fce7f; overflow:hidden; cursor:pointer; }
@@ -652,6 +655,12 @@ body .blobSymbol:is([aria-label="strength"],[aria-label="listen"],[aria-label="d
 #pvpArena .sidetag{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 #screen-pvp.dueling #pvpArena .sidetag.isMe{background:#a3efd6}
 #pvpArena .sidetag.hasTurn{box-shadow:0 0 0 3px #ffdb54}
+#screen-battle .foe.canHit{border-radius:35%;box-shadow:0 0 0 3px #fff,0 0 0 6px #12604e;background:#dafff3a6}
+#pvpArena .pvpblob.available::after{content:attr(data-chance);position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:#392563;color:white;font:bold clamp(12px,3cqh,16px)/1.2 system-ui;padding:2px 5px;border-radius:8px;pointer-events:none}
+@media (orientation:portrait), (min-height:501px){
+ #pvpArena #p2Side .pvpblob.available::after{top:26%;left:0;transform:translate(-80%,-50%)}
+ #pvpArena #p1Side .pvpblob.available::after{top:26%;left:100%;transform:translate(-20%,-50%)}
+}
 #pvpArena .pvpblob.available{border-radius:35%;outline:3px dashed #4d266d;outline-offset:1px;background:#f6efff80}
 #pvpArena .pvpblob.aimed{border-radius:35%;box-shadow:0 0 0 3px #fff,0 0 0 6px #a31e45;background:#ffdfdbb8}
 #pvpArena .pvpblob.aimed::after{content:"";position:absolute;top:-7px;left:-7px;width:clamp(17px,23cqw,26px);aspect-ratio:1;border:2px solid #321829;border-radius:50%;background:radial-gradient(circle,#b81340 0 21%,white 23% 45%,#b81340 47% 68%,white 70%);pointer-events:none}
@@ -797,7 +806,7 @@ button.back.holdFight{position:static;background:#9eefd7;font-size:0.95rem;paddi
   <path d="M 205 295 q 55 52 110 0 q -12 40 -55 40 q -43 0 -55 -40 Z" fill="#ffffff" class="outline mid"/>
 
 </svg></div><p class="inventor-caption">William <span>the inventor of every blob</span></p></div>
-    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 17:24</p>
+    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 17:26</p>
     <p class="note" style="font-size:0.95rem;opacity:0.65;margin-top:4px">© 2026 William · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-NC 4.0</a></p>
 </div>
 
@@ -16040,7 +16049,16 @@ function landscape(stage,w){
     attacker = t.dataset.name;
     attackerEl = t;
     battleState = 'selected';
-    setMsg(NAMES[attacker].split(' ')[0] + ' is ready! Tap a rival.', 'left');
+    var name = NAMES[attacker].replace(/ Blob$/, '');
+    if (bossMode) { setMsg(name + ' is ready! Tap a section.', 'left'); return; }
+    var targets = [];
+    aliveFoes().forEach(function (foe) {
+      var hit = canHitEls(t, foe);
+      foe.classList.toggle('canHit', hit);
+      if (hit) targets.push(NAMES[foe.dataset.name].replace(/ Blob$/, ''));
+    });
+    var rivals = Array.from(new Set(targets));
+    setMsg(rivals.length ? name + ' can hit ' + rivals.join(' & ') + '!' : (aliveMates().some(m=>aliveFoes().some(f=>canHitEls(m,f))) ? 'Try another Blob.' : 'No clear hit. Tap a rival.'), 'left');
   });
   function aliveFoes() { return Array.prototype.filter.call(enemySpan.querySelectorAll('.foe'), function (x) { return !x.dataset.dead; }); }
   function aliveMates() { return Array.prototype.filter.call(yourSpan.querySelectorAll('.teammate'), function (m) { return m.style.visibility !== 'hidden'; }); }
@@ -16331,6 +16349,7 @@ function landscape(stage,w){
     var fEl = e.target.closest ? e.target.closest('.foe') : null;
     if (!fEl || battleState !== 'selected' || !attacker) return;
     if (fEl.dataset.dead) return;
+    enemySpan.querySelectorAll('.canHit').forEach(f=>f.classList.remove('canHit'));
     var foe = fEl.dataset.name;
     var round = rally;
     function respond() {
@@ -16923,6 +16942,21 @@ function landscape(stage,w){
       var name = item.dataset.name;
       var stamp = item.querySelector('.shopstamp');
       if (stamp && !stamp.innerHTML) stamp.innerHTML = svgOf(name);
+      if (!item.querySelector('.shopBeats') && BEATS[name]?.length) {
+        var line = document.createElement('p');
+        line.className = 'shopBeats';
+        line.textContent = 'Beats ';
+        BEATS[name].forEach(function (rival,i) {
+          var tag = document.createElement('span');
+          tag.innerHTML = svgOf(rival);
+          var icon = tag.querySelector('svg');
+          icon.setAttribute('aria-hidden','true');
+          icon.removeAttribute('style');
+          tag.append(NAMES[rival].replace(/ Blob$/, '') + (i+1 < BEATS[name].length ? ',' : ''));
+          line.append(tag);
+        });
+        item.querySelector('.match').before(line);
+      }
       var owned = teamOfWorld(WORLD_OF[name]).indexOf(name) > -1;
       item.classList.toggle('owned', owned);
       item.querySelector('.match').textContent = hardLocked(item) ? HARDLOCK : (owned ? '✅ on your team!' : CEMOJI[WORLD_OF[name]] + ' 5 coins');
@@ -17355,9 +17389,13 @@ function landscape(stage,w){
     var rival=3-Number(attacker.dataset.player);
     var team=rival===1?pvp.p1:pvp.p2;
     team.forEach(function(blob,i){
-      if(blob.alive)pvpBlobEl(rival,i).classList.add('available');
+      if(!blob.alive)return;
+      var el=pvpBlobEl(rival,i);
+      var source=(rival===2?pvp.p1:pvp.p2)[attacker.dataset.idx];
+      el.dataset.chance=Math.round(100*pvpHitChance(source,blob))+'%';
+      el.classList.add('available');
     });
-    pvpSetMsg(NAMES[(rival===2?pvp.p1:pvp.p2)[attacker.dataset.idx].fam].split(' ')[0]+' ready! Tap an outlined rival.',true);
+    pvpSetMsg(NAMES[(rival===2?pvp.p1:pvp.p2)[attacker.dataset.idx].fam].split(' ')[0]+' · Chance to hit',true);
   }
   function showTarget(from,to) {
     pvpArena.querySelectorAll('.available,.aimed').forEach(function(b){b.classList.remove('available','aimed')});
