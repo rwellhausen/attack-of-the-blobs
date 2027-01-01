@@ -767,7 +767,7 @@ body .blobSymbol:is([aria-label="strength"],[aria-label="listen"],[aria-label="d
   <path d="M 205 295 q 55 52 110 0 q -12 40 -55 40 q -43 0 -55 -40 Z" fill="#ffffff" class="outline mid"/>
 
 </svg></div><p class="inventor-caption">William <span>the inventor of every blob</span></p></div>
-    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 16:49</p>
+    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 16:51</p>
     <p class="note" style="font-size:0.95rem;opacity:0.65;margin-top:4px">© 2026 William · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-NC 4.0</a></p>
 </div>
 
@@ -19091,7 +19091,7 @@ window.duel=(()=>{
    }else promptTurn()
  }
  function promptTurn(){
-   pvpSetMsg(state.turn===state.i?'👆 Your turn! Tap your Blob.':label(state.turn)+'’s turn…',state.turn===state.i)
+   pvpSetMsg(state.turn===state.i?'Your turn! Tap your Blob.':label(state.turn)+'’s turn…',state.turn===state.i)
    pvpArena.dataset.mine=state.turn===state.i?state.i+1:0
  }
  function tap(e){
