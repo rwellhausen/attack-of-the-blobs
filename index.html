@@ -458,6 +458,11 @@
  #outroScene.darken.thump .odropper{bottom:39%!important}
 }
 </style>
+<style>
+#screen-battle .teammate.giantAim {outline:3px dashed #9d2543;outline-offset:1px;border-radius:38%;background:#fff0bc80}
+#screen-battle .giantAim:after {content:"🎯";position:absolute;right:-.5em;top:0;font-size:clamp(16px,26cqw,26px);pointer-events:none;filter:drop-shadow(0 1px 1px white)}
+#screen-battle #matchNote.giantHint {background:#fff2cd;color:#321e38;border-radius:12px;padding:4px 9px;font-size:clamp(14px,3.6vw,18px);text-wrap:balance}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wheart" viewBox="0 0 100 100"><path d="M 50 88 Q 18 63 12 42 Q 6 25 23 15 Q 39 9 50 25 Q 61 10 77 16 Q 93 25 88 43 Q 81 64 50 88 Z" fill="#ff8fab" stroke="#2b2340" stroke-width="7" stroke-linejoin="round"/><path d="M 24 28 Q 28 20 37 18" fill="none" stroke="#ffd3e0" stroke-width="6" stroke-linecap="round"/></symbol><symbol id="walarm" viewBox="0 0 100 100"><g transform="rotate(9 50 50)"><path d="M 44 16 Q 50 10 57 15 Q 62 20 60 30 L 55 58 Q 54 65 49 65 Q 44 65 43 58 L 40 28 Q 39 20 44 16 Z" fill="#ffb703" stroke="#2b2340" stroke-width="7" stroke-linejoin="round"/><circle cx="50" cy="82" r="9" fill="#ffb703" stroke="#2b2340" stroke-width="7"/></g><path d="M 18 22 L 26 30 M 82 18 L 75 27 M 88 44 L 78 46" fill="none" stroke="#2b2340" stroke-width="5" stroke-linecap="round"/></symbol><symbol id="wstar" viewBox="0 0 100 100"><path d="M 50 8 Q 54 26 62 36 Q 74 38 90 40 Q 78 52 70 60 Q 73 74 76 90 Q 62 82 50 76 Q 38 83 24 90 Q 28 74 30 60 Q 21 51 10 40 Q 26 38 38 36 Q 45 25 50 8 Z" fill="#ffd166" stroke="#2b2340" stroke-width="7" stroke-linejoin="round"/></symbol></svg>
@@ -522,7 +527,7 @@
   <path d="M 205 295 q 55 52 110 0 q -12 40 -55 40 q -43 0 -55 -40 Z" fill="#ffffff" class="outline mid"/>
 
 </svg></div><p class="inventor-caption">William <span>the inventor of every blob</span></p></div>
-    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 13:18</p>
+    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 13:24</p>
     <p class="note" style="font-size:0.95rem;opacity:0.65;margin-top:4px">© 2026 William · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-NC 4.0</a></p>
 </div>
 
@@ -15391,7 +15396,48 @@ function landscape(stage,w){
       '<p style="margin:2px 0 4px;font-weight:800">🧠 Battle coach</p>' + rows + '</div>';
   }
 
+  // Giant Minions still choose a random living Blob. Reveal alternate picks
+  // before the player moves. No new save data, extra damage or coin charge.
+  var giantTurn = 0, giantTarget = null, giantReady = false;
+  function clearAim() {
+    if (giantTarget) giantTarget.classList.remove('giantAim');
+    giantTarget = null;
+    document.getElementById('matchNote').classList.remove('giantHint');
+  }
+  function giantWarning() {
+    clearAim();
+    if (!giantReady) return;
+    var note = document.getElementById('matchNote');
+    note.classList.add('giantHint');
+    if (++giantTurn % 2 === 0) {
+      note.textContent = '❓ Target hidden this turn. Break each section with its matching Blob!';
+      return;
+    }
+    var living = aliveMates();
+    giantTarget = living[Math.floor(Math.random() * living.length)];
+    giantTarget.classList.add('giantAim');
+    var fam = giantTarget.dataset.name, left = bossAlive[fam];
+    note.textContent = '🎯 Next target: ' + NAMES[fam] + '. ' + (left ?
+      'Use it to break its section! ' + left + (left === 1 ? ' hit left.' : ' hits left.') :
+      'Its section is gone. Attack with another Blob!');
+  }
+  function giantDefeat() {
+    if (!giantReady) return false;
+    var living = aliveMates();
+    var lost = Object.keys(bossAlive).find(function (s) {
+      return bossAlive[s] > 0 && !living.some(function (m) { return m.dataset.name === s; });
+    });
+    if (!lost) return false;
+    clearAim();
+    battleState = 'over';
+    setMsg('The Giant Minion wins! Try again.');
+    document.getElementById('matchNote').textContent = NAMES[lost] + ' fell before its section broke. Try using it sooner. No coins lost!';
+    fightOverBadge();
+    document.getElementById('againBtn').hidden = false;
+    return true;
+  }
   function startBattle() {
+    clearAim(); giantReady = false; giantTurn = 0;
     bossMode = (battleLevel === 50);
     document.getElementById('againBtn').hidden = true;   // reroll only allowed after a loss or stalemate
     document.getElementById('nextBtn').hidden = true;
@@ -15418,6 +15464,8 @@ function landscape(stage,w){
       var missing = WCONF[curWorld].secs.filter(function (f) { return team.indexOf(f) < 0; });
       if (missing.length) setMsg(missing.length > 3 ? '⚠️ ' + missing.length + ' blobs missing — visit the Shop!' : '⚠️ Missing: ' + missing.map(function (m) { return NAMES[m].split(' ')[0]; }).join(', ') + '!');
       else setMsg(sciFight ? (sciProgress === 0 ? '🧪 THE SCIENTIST: “You may have beaten the guardians I zapped with my ray — but you won\u2019t beat ME!”' : '🧪 SHAPESHIFT! ' + bn + '! Tap YOUR blob!') : '👑 ' + bn + ' RISES! Tap YOUR blob!', 'right');
+      giantReady = !missing.length && !sciFight && !madRush && ['ghard','fhard','shard','uhard'].includes(curWorld);
+      if (giantReady) giantWarning();
       showBattlePoster();
       return;
     }
@@ -15748,7 +15796,11 @@ function landscape(stage,w){
     if (!Object.keys(bossAlive).some(function (s) { return bossAlive[s]; })) return;
     // scrambled brain: pick a random TARGET first (so attacks spread around),
     // then the meanest section against that target
-    var mEl = mates[Math.floor(Math.random() * mates.length)];
+    var mEl = giantTarget && mates.includes(giantTarget) ? giantTarget : mates[Math.floor(Math.random() * mates.length)];
+    if (giantReady) {
+      clearAim();
+      document.getElementById('matchNote').textContent = 'The Giant Minion strikes back!';
+    }
     var tname = mEl.dataset.name;
     var winSecs = secs.filter(function (sc) { return (BEATS[sc] || []).indexOf(tname) > -1; });
     var f = winSecs.length ? winSecs[Math.floor(Math.random() * winSecs.length)]
@@ -15760,6 +15812,7 @@ function landscape(stage,w){
     if ((BEATS[f] || []).indexOf(m) > -1) {
       shoot(momoEl, mEl, PROJ[f], false, function () {
         hitBlob(mEl, false, function () {
+          if (giantDefeat()) return;
           if (!aliveMates().length) youLose();
           else setTimeout(bossBackToYou, 400);
         });
@@ -15783,6 +15836,7 @@ function landscape(stage,w){
       return;
     }
     battleState = 'ready';
+    giantWarning();
     setMsg('🫵 Tap YOUR blob!', 'left');
   }
   enemySpan.addEventListener('click', function (e) {
@@ -15806,6 +15860,10 @@ function landscape(stage,w){
         if (rect) { rect.setAttribute('fill', '#bdb5a8'); rect.setAttribute('fill-opacity', '1'); }
         var left = Object.keys(bossAlive).filter(function (s) { return bossAlive[s]; }).length;
         if (!left) {
+          if (giantReady) {
+            clearAim();
+            document.getElementById('matchNote').textContent = 'All four sections smashed!';
+          }
           if (goldLevels.indexOf(50) < 0) goldLevels.push(50);
           applyGold();
           refreshWorldLocks();
