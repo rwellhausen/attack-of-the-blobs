@@ -796,7 +796,7 @@ button.back.holdFight{position:static;background:#9eefd7;font-size:0.95rem;paddi
   <path d="M 205 295 q 55 52 110 0 q -12 40 -55 40 q -43 0 -55 -40 Z" fill="#ffffff" class="outline mid"/>
 
 </svg></div><p class="inventor-caption">William <span>the inventor of every blob</span></p></div>
-    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 17:11</p>
+    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 17:15</p>
     <p class="note" style="font-size:0.95rem;opacity:0.65;margin-top:4px">© 2026 William · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-NC 4.0</a></p>
 </div>
 
@@ -15224,11 +15224,12 @@ function landscape(stage,w){
     }
     return pieces;
   }
-  function accHtml(fam, star, forced) {
+  function accHtml(fam, star, forced, zoom=1) {
     var a = forced || equip[fam];
     if (!a || !ACCS[a]) return '';
     var e = EYE[fam + '-' + (star || 1)] || [50, 45];
-    var x = e[0], y = e[1], pos;
+    const seatY=v=>zoom===1?v:520/6+(v-520/6)*zoom;
+    var x = 50+(e[0]-50)*zoom, y = seatY(e[1]), pos;
     if (a === 'shades' && fam === 'heart' && star === 3) { x = 50; y = 24; }
     if (a === 'shades') pos = 'left:' + x + '%;top:' + y + '%;transform:translate(-50%,-44%);font-size:' + (fam === 'heart' && star === 3 ? 22 : fam === 'gold' && star === 3 ? 26 : 32) + 'cqw;';   // sits ON the eyes, not above them (RW, 2026-08-04)
     else if (a === 'wand') pos = 'left:' + Math.min(x + 26, 82) + '%;top:' + Math.min(y + 8, 72) + '%;transform:translate(-50%,-50%);';
@@ -15280,6 +15281,8 @@ function landscape(stage,w){
       var seat = (seats[fam] || [y - 12, y - 12, y - 12])[(star || 1) - 1];
       var ax = Array.isArray(seat) ? seat[0] : 50;
       var ay = Array.isArray(seat) ? seat[1] : seat;
+      ax=50+(ax-50)*zoom;
+      ay=seatY(ay);
       var size = Math.min(34, 15 + ay * 0.68);
       var brim = {earth:6,fire:17,water:12,wind:-4,dark:0,fairy:13,moss:39,tree:12,cloud:25,light:12,firework:26,rain:17,coal:20,gem:9,gold:12,copper:14,cloth:19,heart:12,brick:15,glass:4,mars:31,venus:18,jupiter:28,saturn:30,river:20,heat:36,cactus:14,tumbleweed:10,root:2,mud:30,cave:12,firefly:5,tornado:12,lightning:2,thunder:20,hail:10,ash:14,obsidian:23,magma:35,geyser:44}[fam];
       var helmet = armorFit(fam);
@@ -17322,13 +17325,32 @@ function landscape(stage,w){
     function name(el){return NAMES[(el.dataset.player==='1'?pvp.p1:pvp.p2)[el.dataset.idx].fam].split(' ')[0]}
     pvpSetMsg(name(from)+' attacks '+name(to)+'!');
   }
+  // Some families have an extra evolution scale inside the SVG. Undo it in
+  // Fair Fight around the shared foot line, without changing hitboxes or badges.
+  function fairZoom(fam,star) {
+    if(star!==1 && star!==2)return 1;
+    const svg=pvpCardFor(fam,star).querySelector('svg');
+    const group=svg.querySelector(':scope > g[transform]');
+    const scale=Number(group?.getAttribute('transform').match(/scale\(([.0-9]+)\)/)?.[1]);
+    return (star===1 && scale===.72 || star===2 && scale===.9) ? 1/scale : 1;
+  }
+  function battleArt(fam,star,fair){
+    const card=pvpCardFor(fam,Math.min(3,star));
+    const zoom=fair?fairZoom(fam,star):1;
+    if(zoom===1)return pvpFormSvg(card);
+    const svg=card.querySelector('svg').cloneNode(true);
+    const {x,y,width,height}=svg.viewBox.baseVal;
+    const inset=1-1/zoom;
+    svg.setAttribute('viewBox',[x+width*inset/2,y+height*inset*520/600,width/zoom,height/zoom].join(' '));
+    return uniqueSvg(svg.outerHTML);
+  }
   function pvpRender() {
     [1, 2].forEach(function (p) {
       var side = document.getElementById('p' + p + 'Side');
       var teamArr = p === 1 ? pvp.p1 : pvp.p2;
       side.innerHTML = teamArr.map(function (b, i) {
         var w = teamArr.length === 1 ? 88 : (teamArr.length === 2 ? 72 : 60);
-        return '<div class="pvpblob" data-player="' + p + '" data-idx="' + i + '" style="width:' + fitW(teamArr.length, w) + ';' + (b.alive ? '' : 'visibility:hidden') + '">' + pvpFormSvg(pvpCardFor(b.fam, Math.min(3,b.star))) + (b.star===4?armorHtml(b.fam):window.duel?.playing()?duel.outfit(b):accHtml(b.fam, b.star)) + '<span class="bstars">' + wstars(b.star) + '</span></div>';
+        return '<div class="pvpblob" data-player="' + p + '" data-idx="' + i + '" style="width:' + fitW(teamArr.length, w) + ';' + (b.alive ? '' : 'visibility:hidden') + '">' + battleArt(b.fam,b.star,window.duel?.fair()) + (b.star===4?armorHtml(b.fam):window.duel?.playing()?duel.outfit(b):accHtml(b.fam, b.star)) + '<span class="bstars">' + wstars(b.star) + '</span></div>';
       }).join('');
     });
   }
@@ -17447,7 +17469,7 @@ function landscape(stage,w){
       cloud.style.left = (c.x - 32) + 'px'; cloud.style.top = (c.y - 32) + 'px';
       pvpArena.appendChild(cloud);
       versusDelay(function () { cloud.remove(); }, 900);
-      defEl.innerHTML = pvpFormSvg(pvpCardFor(def.fam, def.star)) + '<span class="bstars">' + wstars(def.star) + '</span>';
+      defEl.innerHTML = battleArt(def.fam,def.star,window.duel?.fair()) + '<span class="bstars">' + wstars(def.star) + '</span>';
       pvpSay(broken?'Armor off! Three stars left.':NAMES[def.fam] + ' shrank to ' + def.star + ' star!');
       versusDelay(done, 900);
     } else {
@@ -18753,7 +18775,8 @@ window.duel=(()=>{
  const key=()=> 'aotb.duel.v1.'+playerName
  const name=()=>familyCloud.identity(loadAll(),playerName)
  const label=i=>state.names[i]+(state.names[0]===state.names[1]?' (P'+(i+1)+')':'')
- const outfit=b=>b.hat&&Object.hasOwn(ACCS,b.hat)?accHtml(b.fam,b.star,b.hat):''
+ const fair=()=>state?.format==='fair'&&(mode==='arena'||mode==='pick'||mode==='locked')
+ const outfit=b=>b.hat&&Object.hasOwn(ACCS,b.hat)?accHtml(b.fam,b.star,b.hat,fair()?fairZoom(b.fam,b.star):1):''
  function node(tag,text,cls,parent=pane){
    const el=document.createElement(tag);el.className=cls||'';el.textContent=text;parent.append(el);return el
  }
@@ -18762,7 +18785,7 @@ window.duel=(()=>{
    b.type='button';b.onclick=fn;return b
  }
  function art(fam,star=1){
-   const base=pvpFormSvg(pvpCardFor(fam,Math.min(star,3)))
+   const base=battleArt(fam,star,fair())
    return star===4?'<span class="armorPreview">'+base+armorHtml(fam)+'</span>':base
  }
  function pair(){
@@ -19115,7 +19138,7 @@ window.duel=(()=>{
  }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&seat&&!busy)poll(0)})
  pane.oncancel=e=>{e.preventDefault();back()}
- return {open,back,tap,label,outfit,reset,canPause:()=>!anim&&!pending&&!offline&&state?.phase==='fight'&&state.turn===state.i,active:()=>!!mode,playing:()=>mode==='arena'}
+ return {open,back,tap,label,outfit,reset,fair,canPause:()=>!anim&&!pending&&!offline&&state?.phase==='fight'&&state.turn===state.i,active:()=>!!mode,playing:()=>mode==='arena'}
 })()
 
 </script>
