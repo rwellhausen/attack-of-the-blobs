@@ -649,6 +649,14 @@ body .blobSymbol:is([aria-label="strength"],[aria-label="listen"],[aria-label="d
  background:#ffda54 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='%232b2340' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;pointer-events:none
 }
 #pvpMsg.turnNow{background:#a3efd6}
+#pvpArena .sidetag{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#screen-pvp.dueling #pvpArena .sidetag.isMe{background:#a3efd6}
+#pvpArena .sidetag.hasTurn{box-shadow:0 0 0 3px #ffdb54}
+#pvpArena .pvpblob.available{border-radius:35%;outline:3px dashed #4d266d;outline-offset:1px;background:#f6efff80}
+#pvpArena .pvpblob.aimed{border-radius:35%;box-shadow:0 0 0 3px #fff,0 0 0 6px #a31e45;background:#ffdfdbb8}
+#pvpArena .pvpblob.aimed::after{content:"";position:absolute;top:-7px;left:-7px;width:clamp(17px,23cqw,26px);aspect-ratio:1;border:2px solid #321829;border-radius:50%;background:radial-gradient(circle,#b81340 0 21%,white 23% 45%,#b81340 47% 68%,white 70%);pointer-events:none}
+#pvpArena .pvppop{pointer-events:none}
+
 @keyframes showTurn{0%{box-shadow:0 0 0 1px #277b62aa}100%{box-shadow:0 0 0 7px #277b6200}}
 @media (prefers-reduced-motion:no-preference){
  #pvpMsg.turnNow{animation:showTurn .8s ease-out}
@@ -767,7 +775,7 @@ body .blobSymbol:is([aria-label="strength"],[aria-label="listen"],[aria-label="d
   <path d="M 205 295 q 55 52 110 0 q -12 40 -55 40 q -43 0 -55 -40 Z" fill="#ffffff" class="outline mid"/>
 
 </svg></div><p class="inventor-caption">William <span>the inventor of every blob</span></p></div>
-    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 16:51</p>
+    <p class="note" id="buildStamp" style="font-size:0.95rem;opacity:0.65;margin-top:26px">version 2027-01-01 16:54</p>
     <p class="note" style="font-size:0.95rem;opacity:0.65;margin-top:4px">© 2026 William · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-NC 4.0</a></p>
 </div>
 
@@ -11635,14 +11643,14 @@ body .blobSymbol:is([aria-label="strength"],[aria-label="listen"],[aria-label="d
   </details>
   <details><summary>Play a friend on one device</summary>
     <p>Tap <b>2-Player</b>, then <b>Same device</b>. Take turns picking teams from the Blobs you’ve earned. Tap <b>Ready!</b> after each team.</p>
-    <p>In 2-Player battles, any Blob can attack any rival. More stars give you a better chance to hit. Tap <b>Coach</b> to see the odds.</p>
+    <p>In 2-Player battles, any Blob can attack any rival. The gold check marks your attacker. Tap a rival in a purple outline to fire. A red target shows who you picked. More stars give you a better chance to hit. Tap <b>Coach</b> to see the odds.</p>
   </details>
   <details><summary>Play a friend on two devices</summary>
     <p>Both players open the game, choose their own name and tap <b>2-Player</b>, then <b>Different devices</b>.</p>
     <p><b>Hosting?</b> Pick a mode and tap <b>Start a battle</b>. Tell your friend the three-digit code. They have 10 minutes to join.</p>
     <p><b>Joining?</b> Tap <b>Join a battle</b>, type the three digits and tap <b>Join battle</b>.</p>
     <p><b>Fair Fight</b> lets you borrow any Blobs. Choose one of each star level. In <b>Collection Battle</b>, bring one to three Blobs you’ve earned.</p>
-    <p>Both players tap <b>Ready!</b> after choosing. The coin flip decides who goes first. On your turn, tap your Blob and then your target.</p>
+    <p>Both players tap <b>Ready!</b> after choosing. The coin flip decides who goes first. Find the side marked YOU. Tap your Blob, then tap a rival in a purple outline to fire. The red target shows who you picked.</p>
     <p>Lost your connection? Return with the same player and browser. Tap <b>2-Player</b>, then <b>Rejoin battle</b>.</p>
   </details>
   <details><summary>Save or switch devices</summary>
@@ -17362,6 +17370,31 @@ function landscape(stage,w){
     if (pvp.stage === 1) { pvpStartPick(2); }
     else { pvpStartBattle(); }
   });
+  function markTeams(me) {
+    [1,2].forEach(function(side){
+      var tag=document.getElementById('p'+side+'NameTag');
+      var mine=me===side, active=!pvp.over && side===pvp.turn;
+      tag.classList.toggle('isMe',mine);
+      tag.classList.toggle('hasTurn',active);
+      tag.textContent=(mine?'YOU · ':!me&&active?'TURN · ':'')+pvpLabel(side);
+      tag.title=tag.textContent;
+    });
+  }
+  function showRivals(attacker) {
+    var rival=3-Number(attacker.dataset.player);
+    var team=rival===1?pvp.p1:pvp.p2;
+    team.forEach(function(blob,i){
+      if(blob.alive)pvpBlobEl(rival,i).classList.add('available');
+    });
+    pvpSetMsg(NAMES[(rival===2?pvp.p1:pvp.p2)[attacker.dataset.idx].fam].split(' ')[0]+' ready! Tap an outlined rival.',true);
+  }
+  function showTarget(from,to) {
+    pvpArena.querySelectorAll('.available,.aimed').forEach(function(b){b.classList.remove('available','aimed')});
+    from.classList.add('selected');
+    to.classList.add('aimed');
+    function name(el){return NAMES[(el.dataset.player==='1'?pvp.p1:pvp.p2)[el.dataset.idx].fam].split(' ')[0]}
+    pvpSetMsg(name(from)+' attacks '+name(to)+'!');
+  }
   function pvpRender() {
     [1, 2].forEach(function (p) {
       var side = document.getElementById('p' + p + 'Side');
@@ -17383,8 +17416,7 @@ function landscape(stage,w){
     pvp.orig2 = pvp.p2.map(function (b) { return { fam: b.fam, star: b.star, alive: true }; });
     pvp.turn = Math.random() < 0.5 ? 1 : 2; pvp.sel = null; pvp.busy = false; pvp.over = false;
     pvpRender();
-    document.getElementById('p1NameTag').textContent = '🟥 ' + pvpLabel(1);
-    document.getElementById('p2NameTag').textContent = '🟦 ' + pvpLabel(2);
+    markTeams(0);
     document.getElementById('pvpTitle').textContent = '⚔️ 2-Player Battle';
     document.getElementById('pvpEndRow').hidden = true;
     pvp.busy = true;
@@ -17420,9 +17452,10 @@ function landscape(stage,w){
   function pvpHitChance(a, d) { return PVP_CHANCE[String(a.star - d.star)]; }
   function pvpEndTurn() {
     if (!pvp.busy || pvp.over) return;   // only one turn-switch per attack
-    if (!pvpAlive(2).length) { pvpSetMsg('🏆 ' + pvpLabel(1).toUpperCase() + ' WINS!! All of ' + pvpLabel(2) + '\u2019s blobs went poof!'); pvp.over = true; document.getElementById('pvpEndRow').hidden = false; return; }
-    if (!pvpAlive(1).length) { pvpSetMsg('🏆 ' + pvpLabel(2).toUpperCase() + ' WINS!! All of ' + pvpLabel(1) + '\u2019s blobs went poof!'); pvp.over = true; document.getElementById('pvpEndRow').hidden = false; return; }
-    pvp.turn = pvp.turn === 1 ? 2 : 1;
+    pvpArena.querySelectorAll('.selected,.aimed').forEach(function(b){b.classList.remove('selected','aimed')});
+    if (!pvpAlive(2).length) { pvpSetMsg('🏆 ' + pvpLabel(1).toUpperCase() + ' WINS!! All of ' + pvpLabel(2) + '\u2019s blobs went poof!'); pvp.over = true; markTeams(0); document.getElementById('pvpEndRow').hidden = false; return; }
+    if (!pvpAlive(1).length) { pvpSetMsg('🏆 ' + pvpLabel(2).toUpperCase() + ' WINS!! All of ' + pvpLabel(1) + '\u2019s blobs went poof!'); pvp.over = true; markTeams(0); document.getElementById('pvpEndRow').hidden = false; return; }
+    pvp.turn = pvp.turn === 1 ? 2 : 1; markTeams(0);
     pvp.sel = null; pvp.busy = false;
     pvpSetMsg((pvp.turn === 1 ? '🟥 ' + pvpLabel(1) : '🟦 ' + pvpLabel(2)) + ': Tap YOUR blob!');
   }
@@ -17515,11 +17548,11 @@ function landscape(stage,w){
       document.querySelectorAll('.pvpblob').forEach(function (b) { b.classList.remove('selected'); });
       el.classList.add('selected');
       pvp.sel = { b: teamArr[i], el: el };
-      pvpSetMsg(NAMES[teamArr[i].fam].split(' ')[0] + ' is ready! Tap a rival.');
+      showRivals(el);
     } else {                        // attacking an enemy blob
       if (!pvp.sel) { pvpSetMsg('Tap YOUR blob first!'); return; }
       pvp.busy = true;
-      pvp.sel.el.classList.remove('selected');
+      showTarget(pvp.sel.el,el);
       var att = pvp.sel.b, def = teamArr[i], attEl = pvp.sel.el, defEl = el;
       playSound(att.fam);
       var label = PVP_LABEL[String(att.star - def.star)];
@@ -19066,7 +19099,7 @@ window.duel=(()=>{
      goTo('screen-pvp')
    }
    $('pvpTitle').textContent='Battle '+s.round
-   for(const i of [0,1])$('p'+(i+1)+'NameTag').textContent=(i?'🟦 ':'🟥 ')+label(i)+(s.i===i?' · You':'')
+   markTeams(s.i+1)
    pvpRender()
    pvpArena.querySelectorAll('.pvpblob').forEach(b=>{
      b.setAttribute('role','button');b.tabIndex=0
@@ -19102,14 +19135,14 @@ window.duel=(()=>{
    if(!state.teams[p][i].alive)return
    if(p===state.i){
      pvp.sel?.el.classList.remove('selected');pvp.sel={i,el};el.classList.add('selected')
-     pvpSetMsg('Tap a rival Blob!',true)
-   }else if(pvp.sel)send('attack',{a:pvp.sel.i,d:i})
+     showRivals(el)
+   }else if(pvp.sel){showTarget(pvp.sel.el,el);send('attack',{a:pvp.sel.i,d:i})}
  }
  function animate({i,a,d,hit}){
    const e=epoch,att=(i?pvp.p2:pvp.p1)[a],def=(i?pvp.p1:pvp.p2)[d]
    const from=pvpBlobEl(i+1,a),to=pvpBlobEl(2-i,d)
    anim=true;pvp.sel?.el.classList.remove('selected');pvp.sel=null
-   pvpSetMsg(label(i)+' attacks!');playSound(att.fam)
+   showTarget(from,to);playSound(att.fam)
    pvpPop('🎲 '+PVP_LABEL[att.star-def.star],'',800)
    const done=()=>{if(e===epoch){anim=false;arenaView();poll(0)}}
    shootIn(pvpArena,from,to,PROJ[att.fam],!hit,()=>{
